@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Core\Components\Services\ComponentService;
+use Core\Components\Templates\SimpleTemplate;
 use Core\DependencyInjection\Container;
 use Core\DependencyInjection\Services\ReflectionService;
 use Core\Temp\MyAttribute;
@@ -22,12 +23,20 @@ foreach ($classLoader->getPrefixesPsr4() as $namespace => $paths) {
 define('PSR4_NAMESPACES', $psr4Namespaces);
 
 $container = Container::getInstance();
+$simpleTemplate = $container->get(SimpleTemplate::class);
 
-$reflectionService = $container->get(ReflectionService::class);
-/** @var \ReflectionClass<TempClass> $p */
-$p = new \ReflectionClass(TempClass::class);
-$x = $p->getMethods();
-var_dump($reflectionService::getAttributesOnClassMethods(
-    MyAttribute::class,
-    new \ReflectionClass(TempClass::class),
-));
+$path = new Path('test.html');
+$simpleTemplate->loadFile($path);
+
+$rowValues = [
+    'sam',
+    'uma',
+];
+$rows = [];
+foreach ($rowValues as $value) {
+    $rows[] = $simpleTemplate->get('row', $path)->fill('value', $value);
+}
+
+$testComponent = $simpleTemplate->get('test', $path)->fill('rows', $simpleTemplate->collect($rows, "\n\t"))->fill('otherValue', 'lol');
+
+file_put_contents('out.html', $testComponent->render());

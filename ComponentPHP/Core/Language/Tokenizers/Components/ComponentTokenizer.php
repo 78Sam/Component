@@ -39,12 +39,12 @@ class ComponentTokenizer extends AbstractTokenizer
         }
 
         for ($i = $this->longestKey; $i > 0; $i--) {
-            $keyCheck = $this->quickPeek($i);
-            if (!array_key_exists($keyCheck, $this->controlKeys)) {
+            $controlKey = $this->controlKeys[$this->quickPeek($i)] ?? null;
+            if ($controlKey === null) {
                 continue;
             }
 
-            return $this->controlKeys[$keyCheck];
+            return $controlKey;
         }
 
         return null;
@@ -56,6 +56,10 @@ class ComponentTokenizer extends AbstractTokenizer
             if ($this->isEof()) {
                 throw new \Exception("Reached end of file while parsing {$sequence}");
             }
+        }
+
+        if ($sequence === ComponentStartToken::class && $this->quickPeek(1) === "\n") {
+            $this->consume();
         }
 
         $this->captureBlock($sequence);

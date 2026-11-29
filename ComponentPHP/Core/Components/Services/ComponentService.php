@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Core\Components\Services;
 
+use Core\Components\Exceptions\MissingFileException;
 use Core\Components\Models\Components\Component;
 use Core\Components\Models\Components\ComponentInterface;
 use Core\Components\Models\Sockets\SocketMap;
@@ -29,7 +30,7 @@ class ComponentService
     public function loadFile(Path $path): array
     {
         if (!file_exists($path->getPath())) {
-            throw new \Exception("Cannot find file at: '{$path}'");
+            throw new MissingFileException($path);
         }
 
         $tokens = $this->componentTokenizer->tokenize(file_get_contents($path->getPath()));

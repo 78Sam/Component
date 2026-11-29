@@ -25,6 +25,7 @@ abstract class AbstractTokenizer
         $this->leftPosition = 0;
         $this->rightPosition = 0;
         $this->contextLength = strlen($this->context);
+        $this->result = [];
 
         while (!$this->isEof()) {
             $handler = $this->handle($this->peek(1)[0]);

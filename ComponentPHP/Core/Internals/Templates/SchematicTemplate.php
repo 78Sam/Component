@@ -25,7 +25,6 @@ class SchematicTemplate extends AbstractTemplate
     {
         $constants = [];
         foreach ($components as $componentName => $component) {
-            echo "{$componentName} - " . $path->getPath() . PHP_EOL;
             $constants[] = $this
                 ->get(SchematicSchematic::_COMPONENT_CONSTANT, SchematicSchematic::getPath())
                 ->fill('constantName', FormattingService::underscoreToScreamingSnakeCase($componentName))
@@ -37,7 +36,7 @@ class SchematicTemplate extends AbstractTemplate
 
         return $this
             ->get(SchematicSchematic::_CLASS, SchematicSchematic::getPath())
-            ->fill('componentConstants', $this->collect($constants))
+            ->fill('componentConstants', $this->collect($constants, "\n\t"))
             ->fill('className', FormattingService::underscoreToPascalCase($filename))
             ->fill('path', PathService::makeRelative($path->getPath()))
         ;

@@ -1,4 +1,3 @@
-
 <?php
 
 declare(strict_types=1);
@@ -12,17 +11,8 @@ use Core\Components\Models\Schematics\AbstractSchematic;
  */
 final class ContainersSchematic extends AbstractSchematic
 {
-    
-public const string _CLASS = 'class';
-
-public const string _COMPONENT_CONSTANT = 'componentConstant';
-
-public const string _USER_CARD = 'userCard';
-
-public const string _APP = 'app';
-
-public const string _SIMPLE_CONTAINER = 'simpleContainer';
-
+    public const string _SIMPLE_CONTAINER = 'simpleContainer';
+	public const string _DIV_CONTAINER = 'divContainer';
 
     protected static function getRawPath(): string
     {

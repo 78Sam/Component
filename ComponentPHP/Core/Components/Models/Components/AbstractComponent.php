@@ -28,7 +28,12 @@ abstract readonly class AbstractComponent implements ComponentInterface
     #[\Override]
     public function render(): string
     {
-        return $this->socketMap->render();
+        $renderedValue = $this->socketMap->render();
+        if (str_ends_with($renderedValue, "\n")) {
+            $renderedValue = substr($renderedValue, 0, -1);
+        }
+
+        return $renderedValue;
     }
 
     #[\Override]

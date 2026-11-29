@@ -65,18 +65,18 @@ class CLI
         /** @var \SplFileInfo $file */
         foreach ($directoryIterator as $file) {
             $path = new Path($file->getPathname(), true);
-            $filename = FormattingService::underscoreToPascalCase($path->getFilename()) . "Schematic";
+
+            $this->loggingService->log("Reading component file '{$path->getPath()}'");
 
             $loadedComponents = $componentService->loadFile($path);
-            foreach ($loadedComponents as $loadedComponentsName => $_) {
-                $this->loggingService->log($loadedComponentsName);
+            foreach (array_keys($loadedComponents) as $componentName) {
+                $this->loggingService->log("Found component '{$componentName}'");
             }
             $schematic = $schematicTemplate->getSchematic($loadedComponents, $path);
 
             $schematicsPath = str_replace('App/Components', 'App/Generated', PathService::makeRelative($path->getPath()));
+            $filename = FormattingService::underscoreToPascalCase($path->getFilename()) . "Schematic";
             $fullSchematicsPath = dirname(PathService::fromProjectDirectory($schematicsPath)) . "/{$filename}.php";
-
-            // file_put_contents("{$filename}.php", )
 
             if (!is_dir(dirname($fullSchematicsPath)) && !file_exists(dirname($fullSchematicsPath)))
             {

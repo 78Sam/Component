@@ -28,7 +28,7 @@ abstract class AbstractTemplate implements TemplateInterface
 
     abstract protected function setup(): void;
 
-    protected function loadFile(Path $path): self
+    public function loadFile(Path $path): self
     {
         if ($this->componentRegistry->getWithDefault($path->getPath(), null) !== null) {
             return $this;
@@ -41,7 +41,7 @@ abstract class AbstractTemplate implements TemplateInterface
         return $this;
     }
 
-    protected function get(string $name, Path $path): ComponentInterface
+    public function get(string $name, Path $path): ComponentInterface
     {
         $component = $this->componentRegistry->getWithDefault("{$path->getPath()}.{$name}", null);
         if ($component === null) {
@@ -56,7 +56,7 @@ abstract class AbstractTemplate implements TemplateInterface
      *
      * @return list<ComponentInterface>
      */
-    protected function stack(string $name, Path $path, array $values): array
+    public function stack(string $name, Path $path, array $values): array
     {
         $components = [];
         foreach ($values as $value) {
@@ -69,7 +69,7 @@ abstract class AbstractTemplate implements TemplateInterface
     /**
      * @param list<string|ComponentInterface> $items
      */
-    protected function collect(array $items, string $separator = ''): ComponentInterface
+    public function collect(array $items, string $separator = ''): ComponentInterface
     {
         $validateType = static function(mixed $value): void {
             if (!$value instanceof ComponentInterface && !is_string($value)) {
