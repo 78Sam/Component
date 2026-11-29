@@ -7,12 +7,15 @@ namespace Core\CLI;
 use Core\Components\Services\ComponentService;
 use Core\DependencyInjection\Container;
 use Core\Internals\Templates\SchematicTemplate;
+use Core\Logging\Services\LoggingService;
 use Core\Utility\Paths\Models\Path;
 use Core\Utility\Paths\Services\PathService;
 use Core\Utility\Services\FormattingService;
 
 class CLI
 {
+    private readonly LoggingService $loggingService;
+
     /**
      * @param list<string> $argv
      */
@@ -20,6 +23,8 @@ class CLI
         public int $argc,
         public array $argv,
     ) {
+        $container = Container::getInstance();
+        $this->loggingService = $container->get(LoggingService::class);
     }
 
     public function main(): void
@@ -63,9 +68,12 @@ class CLI
             $filename = FormattingService::underscoreToPascalCase($path->getFilename()) . "Schematic";
 
             $loadedComponents = $componentService->loadFile($path);
+            foreach ($loadedComponents as $loadedComponentsName => $_) {
+                $this->loggingService->log($loadedComponentsName);
+            }
             $schematic = $schematicTemplate->getSchematic($loadedComponents, $path);
 
-            $schematicsPath = str_replace('App/Components', 'App/Schematics', PathService::makeRelative($path->getPath()));
+            $schematicsPath = str_replace('App/Components', 'App/Generated', PathService::makeRelative($path->getPath()));
             $fullSchematicsPath = dirname(PathService::fromProjectDirectory($schematicsPath)) . "/{$filename}.php";
 
             // file_put_contents("{$filename}.php", )
