@@ -31,8 +31,6 @@ class SchematicTemplate extends AbstractTemplate
             )->fill('name', $componentName);
         }
 
-        error_log($schematicPath->getPath());
-
         return $this
             ->get(SchematicSchematic::_CLASS, SchematicSchematic::getPath())
             ->fill('componentConstants', $this->collect($constants, "\n\t"))
