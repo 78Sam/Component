@@ -71,7 +71,7 @@ abstract class AbstractTemplate implements TemplateInterface
      */
     public function collect(array $items, string $separator = ''): ComponentInterface
     {
-        $validateType = static function(mixed $value): void {
+        $validateType = static function (mixed $value): void {
             if (!$value instanceof ComponentInterface && !is_string($value)) {
                 $type = gettype($value);
 

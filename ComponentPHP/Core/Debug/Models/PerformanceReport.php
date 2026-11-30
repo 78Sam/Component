@@ -16,8 +16,7 @@ class PerformanceReport
         public readonly mixed $returnValue,
         public readonly PerformanceSlice $startSlice,
         public readonly PerformanceSlice $endSlice,
-    ) {
-    }
+    ) {}
 
     /**
      * @return array{'nanoseconds': int, 'seconds': float}

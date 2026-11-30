@@ -13,8 +13,7 @@ abstract class AbstractParser implements ParserInterface
 {
     public function __construct(
         protected readonly LoggingService $loggingService,
-    ) {
-    }
+    ) {}
 
     /**
      * @param list<AbstractToken> $tokens
@@ -22,7 +21,7 @@ abstract class AbstractParser implements ParserInterface
     public function parse(array $tokens): RootNode
     {
         $performanceReport = DebugMetrics::benchmark(fn() => $this->runParse($tokens));
-        $timeTakenSeconds = $performanceReport->timeTaken()["seconds"];
+        $timeTakenSeconds = $performanceReport->timeTaken()['seconds'];
         $this->loggingService->log("Parsed in {$timeTakenSeconds}s", LoggingService::LEVEL_DEBUG);
 
         return $performanceReport->returnValue;

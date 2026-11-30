@@ -63,11 +63,15 @@ abstract readonly class AbstractComponent implements ComponentInterface
                 continue;
             }
 
-            $value = $accessMethod instanceof \ReflectionMethod ? $accessMethod->invoke($model) : $accessMethod->getValue($model);
+            $value = $accessMethod instanceof \ReflectionMethod
+                ? $accessMethod->invoke($model)
+                : $accessMethod->getValue($model);
             if (!$value instanceof ComponentInterface) {
                 $value = ReflectionService::castString($value);
                 if ($value === null) {
-                    throw new \Exception("Cannot fill variable {$variable} from model as it cannot be converted to a string. Implement a getter instead");
+                    throw new \Exception(
+                        "Cannot fill variable {$variable} from model as it cannot be converted to a string. Implement a getter instead",
+                    );
                 }
             }
 

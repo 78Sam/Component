@@ -32,7 +32,10 @@ function folderPathToNamespace(Path $pathModel): ?string
         }
     }
 
-    Container::getInstance()->get(LoggingService::class)->log("Failed to create a representative namespace for '{$pathModel->getPath()}'", LoggingService::LEVEL_WARNING);
+    Container::getInstance()->get(LoggingService::class)->log(
+        "Failed to create a representative namespace for '{$pathModel->getPath()}'",
+        LoggingService::LEVEL_WARNING,
+    );
 
     return null;
 }
@@ -46,14 +49,20 @@ function fileToClassString(\SplFileInfo $file): ?string
     $path = Path::fromSplFileInfo($file);
 
     if ($file->getExtension() !== 'php') {
-        $loggingService->log("Failed to create a representative class-string for '{$path->getPath()}' as its not a PHP file", LoggingService::LEVEL_WARNING);
+        $loggingService->log(
+            "Failed to create a representative class-string for '{$path->getPath()}' as its not a PHP file",
+            LoggingService::LEVEL_WARNING,
+        );
 
         return null;
     }
 
     $namespace = folderPathToNamespace($path->getFolder());
     if ($namespace === null) {
-        $loggingService->log("Failed to create a representative class-string for '{$path->getPath()}' as there is no namespace", LoggingService::LEVEL_WARNING);
+        $loggingService->log(
+            "Failed to create a representative class-string for '{$path->getPath()}' as there is no namespace",
+            LoggingService::LEVEL_WARNING,
+        );
 
         return null;
     }

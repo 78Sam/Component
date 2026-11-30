@@ -7,6 +7,5 @@ namespace Core\Components\Templates;
 final class SimpleTemplate extends AbstractTemplate
 {
     #[\Override]
-    protected function setup(): void
-    {}
+    protected function setup(): void {}
 }

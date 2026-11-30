@@ -41,7 +41,7 @@ abstract class AbstractTokenizer
         $this->contextLength = strlen($this->context);
         $this->result = [];
 
-        $run = function() {
+        $run = function () {
             while (!$this->isEof()) {
                 $handler = $this->handle($this->peek(1)[0]);
                 if ($handler) {
@@ -58,10 +58,13 @@ abstract class AbstractTokenizer
         };
 
         $performanceReport = DebugMetrics::benchmark($run);
-        $timeTakenSeconds = $performanceReport->timeTaken()["seconds"];
+        $timeTakenSeconds = $performanceReport->timeTaken()['seconds'];
         $tokensGenerated = count($this->result);
 
-        $this->loggingService->log("Generated a total of {$tokensGenerated} tokens in {$timeTakenSeconds}s", LoggingService::LEVEL_DEBUG);
+        $this->loggingService->log(
+            "Generated a total of {$tokensGenerated} tokens in {$timeTakenSeconds}s",
+            LoggingService::LEVEL_DEBUG,
+        );
 
         return $this->result;
     }

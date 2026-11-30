@@ -37,6 +37,9 @@ foreach ($rowValues as $value) {
     $rows[] = $simpleTemplate->get('row', $path)->fill('value', $value);
 }
 
-$testComponent = $simpleTemplate->get('test', $path)->fill('rows', $simpleTemplate->collect($rows, "\n\t"))->fill('otherValue', 'lol');
+$testComponent = $simpleTemplate->get('test', $path)->fill('rows', $simpleTemplate->collect($rows, "\n\t"))->fill(
+    'otherValue',
+    'lol',
+);
 
 file_put_contents('out.html', $testComponent->render());

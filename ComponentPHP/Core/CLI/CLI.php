@@ -34,7 +34,7 @@ class CLI
         }
 
         $command = strtolower($this->argv[1]);
-        match($command) {
+        match ($command) {
             'server' => $this->server(),
             'generate' => $this->generate(),
             'test' => $this->test(),
@@ -49,16 +49,13 @@ class CLI
 
     private function generate(): void
     {
-        $this->loggingService->log("Generating schematics");
+        $this->loggingService->log('Generating schematics');
 
         $container = Container::getInstance();
 
         $componentsFolderPath = new Path('App/Components');
         $directoryIterator = new \RecursiveIteratorIterator(
-            new \RecursiveDirectoryIterator(
-                $componentsFolderPath->getPath(),
-                \RecursiveDirectoryIterator::SKIP_DOTS,
-            ),
+            new \RecursiveDirectoryIterator($componentsFolderPath->getPath(), \RecursiveDirectoryIterator::SKIP_DOTS),
         );
 
         $componentService = $container->get(ComponentService::class);
@@ -79,26 +76,37 @@ class CLI
                 $this->loggingService->log("Found component '{$componentName}'");
             }
 
-            $relativeSchematicPath = str_replace('App/Components', 'App/Generated', PathService::makeRelative($componentFilePath->getPath()));
-            $filename = FormattingService::underscoreToPascalCase($componentFilePath->getFilename()) . "Schematic";
-            $fullSchematicsPath = dirname(PathService::fromProjectDirectory($relativeSchematicPath)) . "/{$filename}.php";
+            $relativeSchematicPath = str_replace(
+                'App/Components',
+                'App/Generated',
+                PathService::makeRelative($componentFilePath->getPath()),
+            );
+            $filename = FormattingService::underscoreToPascalCase($componentFilePath->getFilename()) . 'Schematic';
+            $fullSchematicsPath =
+                dirname(PathService::fromProjectDirectory($relativeSchematicPath)) . "/{$filename}.php";
 
-            $schematic = $schematicTemplate->getSchematic($loadedComponents, $componentFilePath, new Path($fullSchematicsPath, true));
+            $schematic = $schematicTemplate->getSchematic(
+                $loadedComponents,
+                $componentFilePath,
+                new Path($fullSchematicsPath, true),
+            );
 
-            if (!is_dir(dirname($fullSchematicsPath)) && !file_exists(dirname($fullSchematicsPath)))
-            {
+            if (!is_dir(dirname($fullSchematicsPath)) && !file_exists(dirname($fullSchematicsPath))) {
                 mkdir(dirname($fullSchematicsPath), recursive: true);
             }
 
             file_put_contents($fullSchematicsPath, $schematic->render());
         }
-
-
     }
 
     private function test(): void
     {
         var_dump(PSR4_NAMESPACES);
-        echo folderPathToNamespace(new Path('/home/sam/Component/ComponentPHP/App/Generated/HTML/Users/UserCardSchematic.php', true)->getFolder());
+        echo folderPathToNamespace(
+            new Path(
+                '/home/sam/Component/ComponentPHP/App/Generated/HTML/Users/UserCardSchematic.php',
+                true,
+            )->getFolder(),
+        );
     }
 }

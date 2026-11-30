@@ -25,11 +25,10 @@ class SchematicTemplate extends AbstractTemplate
     {
         $constants = [];
         foreach ($components as $componentName => $_) {
-            $constants[] = $this
-                ->get(SchematicSchematic::_COMPONENT_CONSTANT, SchematicSchematic::getPath())
-                ->fill('constantName', FormattingService::underscoreToScreamingSnakeCase($componentName))
-                ->fill('name', $componentName)
-            ;
+            $constants[] = $this->get(SchematicSchematic::_COMPONENT_CONSTANT, SchematicSchematic::getPath())->fill(
+                'constantName',
+                FormattingService::underscoreToScreamingSnakeCase($componentName),
+            )->fill('name', $componentName);
         }
 
         error_log($schematicPath->getPath());
@@ -39,7 +38,6 @@ class SchematicTemplate extends AbstractTemplate
             ->fill('componentConstants', $this->collect($constants, "\n\t"))
             ->fill('className', FormattingService::underscoreToPascalCase($componentPath->getFilename()))
             ->fill('path', PathService::makeRelative($componentPath->getPath()))
-            ->fill('namespace', folderPathToNamespace($schematicPath->getFolder()))
-        ;
+            ->fill('namespace', folderPathToNamespace($schematicPath->getFolder()));
     }
 }

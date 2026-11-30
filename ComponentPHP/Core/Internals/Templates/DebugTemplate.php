@@ -21,16 +21,15 @@ class DebugTemplate extends AbstractTemplate
     {
         $dataComponents = [];
         foreach ($values as $value) {
-            $dataComponents[] = $this
-                ->get(DumpSchematic::_DATA_ITEM, DumpSchematic::getPath())
-                ->fill('data', var_export($value, true))
-            ;
+            $dataComponents[] = $this->get(
+                DumpSchematic::_DATA_ITEM,
+                DumpSchematic::getPath(),
+            )->fill('data', var_export($value, true));
         }
 
-        return $this
-            ->get(DumpSchematic::_DUMP, DumpSchematic::getPath())
-            ->fill('debugFrame', "{$backtrace}")
-            ->fill('data', $this->collect($dataComponents, '<br>'))
-        ;
+        return $this->get(DumpSchematic::_DUMP, DumpSchematic::getPath())->fill(
+            'debugFrame',
+            "{$backtrace}",
+        )->fill('data', $this->collect($dataComponents, '<br>'));
     }
 }

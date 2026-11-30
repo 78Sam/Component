@@ -8,6 +8,5 @@ namespace Core\Temp;
 class TempClass
 {
     #[MyAttribute]
-    public function doNothing(): void
-    {}
+    public function doNothing(): void {}
 }

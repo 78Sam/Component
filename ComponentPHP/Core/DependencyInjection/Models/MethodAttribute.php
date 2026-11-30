@@ -15,6 +15,5 @@ final readonly class MethodAttribute
     public function __construct(
         public \ReflectionMethod $method,
         public \ReflectionAttribute $attribute,
-    ) {
-    }
+    ) {}
 }

@@ -163,7 +163,7 @@ class ReflectionService
      * @return list<MethodAttribute<T>>
      */
     public static function getAttributesOnClassMethods(string $attribute, \ReflectionClass $class): array
-    {   
+    {
         $methodAttributes = [];
         foreach ($class->getMethods() as $method) {
             foreach ($method->getAttributes($attribute) as $methodAttribute) {
@@ -177,8 +177,10 @@ class ReflectionService
     /**
      * @param class-string $class
      */
-    public static function getPropertyAccess(string $propertyName, string $class): null|\ReflectionProperty|\ReflectionMethod
-    {
+    public static function getPropertyAccess(
+        string $propertyName,
+        string $class,
+    ): \ReflectionProperty|\ReflectionMethod|null {
         $reflectionClass = new \ReflectionClass($class);
 
         $methodName = 'get' . ucfirst($propertyName);

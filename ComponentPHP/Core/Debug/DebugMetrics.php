@@ -12,9 +12,9 @@ class DebugMetrics
 {
     /**
      * @template T
-     * 
+     *
      * @param callable(): T $closure
-     * 
+     *
      * @return PerformanceReport<T>
      */
     public static function benchmark(callable $closure): PerformanceReport
@@ -44,8 +44,10 @@ class DebugMetrics
     /**
      * @param ?int $sliceTime Use if you want to pass in the captured time for the performance slice, else its taken for you
      */
-    public static function getPerformanceSlice(string $description = 'Arbitrary performance slice', ?int $sliceTime = null): PerformanceSlice
-    {
+    public static function getPerformanceSlice(
+        string $description = 'Arbitrary performance slice',
+        ?int $sliceTime = null,
+    ): PerformanceSlice {
         $potentialSliceTime = (int) hrtime(true);
         if ($sliceTime === null) {
             $sliceTime = $potentialSliceTime;
