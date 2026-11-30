@@ -126,8 +126,10 @@ abstract class AbstractRouter implements RouterInterface
 
         $controllers = [];
         foreach ($this->getControllerFolders() as $controllerFolder) {
+            $this->loggingService->log("Searching folder: '{$controllerFolder}'", LoggingService::LEVEL_DEBUG);
             $foundControllers = $this->classFinderService->byExtension($controllerFolder, AbstractController::class);
             foreach ($foundControllers as $foundController) {
+                $this->loggingService->log("Found controller: '{$foundController->name}'", LoggingService::LEVEL_DEBUG);
                 $controllers[] = $foundController;
             }
         }

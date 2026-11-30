@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace Core\Utility\Services;
 
+use Core\Logging\Services\LoggingService;
+
 final class ClassFinderService
 {
     public function __construct(
-        public bool $recursive = true,
+        private LoggingService $loggingService,
+        private bool $recursive = true,
     ) {}
 
     /**
@@ -22,6 +25,8 @@ final class ClassFinderService
     {
         $results = [];
         if (!file_exists($path) || !is_dir($path)) {
+            $this->loggingService->log("Path '{$path}' doesn't exist", LoggingService::LEVEL_WARNING);
+
             return [];
         }
 
