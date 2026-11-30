@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Core\Debug\DebugMetrics;
 use Core\DependencyInjection\Container;
 use Core\Internals\Templates\DebugTemplate;
+use Core\Logging\Services\LoggingService;
 use Core\Utility\Paths\Models\Path;
 
 if (!function_exists('dump')) {
@@ -17,19 +18,21 @@ if (!function_exists('dump')) {
     }
 }
 
-function pathToClassString(Path $pathModel, bool $checkClassExists = false): ?string
+function folderPathToNamespace(Path $pathModel): ?string
 {
-    $filePath = substr($pathModel->getPath(), 0, -5);
-    foreach (PSR4_NAMESPACES as $path => $namespace) {
-        if (str_contains($filePath, $path)) {
-            $classString = str_replace('/', '\\', str_replace($path, $namespace, $filePath));
-            if ($checkClassExists && !class_exists($classString)) {
-                continue;
-            }
+    $lengthSortedPaths = array_keys(PSR4_NAMESPACES);
+    usort($lengthSortedPaths, static fn(string $a, string $b): int => strlen($b) - strlen($a));
+
+    foreach ($lengthSortedPaths as $path) {
+        $namespace = PSR4_NAMESPACES[$path];
+        if (str_starts_with($pathModel->getPath(), $path)) {
+            $classString = str_replace('/', '\\', str_replace($path, $namespace, $pathModel->getPath()));
 
             return $classString;
         }
     }
+
+    Container::getInstance()->get(LoggingService::class)->log("Failed to create a representative namespace for '{$pathModel->getPath()}'", LoggingService::LEVEL_WARNING);
 
     return null;
 }
@@ -39,10 +42,28 @@ function pathToClassString(Path $pathModel, bool $checkClassExists = false): ?st
  */
 function fileToClassString(\SplFileInfo $file): ?string
 {
+    $loggingService = Container::getInstance()->get(LoggingService::class);
+    $path = Path::fromSplFileInfo($file);
+
     if ($file->getExtension() !== 'php') {
-        // throw new \Exception("Can only convert php files to class-strings, not '{$file->getRealPath()}'");
+        $loggingService->log("Failed to create a representative class-string for '{$path->getPath()}' as its not a PHP file", LoggingService::LEVEL_WARNING);
+
         return null;
     }
 
-    return pathToClassString(new Path($file->getRealPath(), true), true);
+    $namespace = folderPathToNamespace($path->getFolder());
+    if ($namespace === null) {
+        $loggingService->log("Failed to create a representative class-string for '{$path->getPath()}' as there is no namespace", LoggingService::LEVEL_WARNING);
+
+        return null;
+    }
+
+    $classString = "{$namespace}\\{$path->getFilename()}";
+    if (!class_exists($classString)) {
+        $loggingService->log("The created class-string {$classString} doesn't exist", LoggingService::LEVEL_WARNING);
+
+        return null;
+    }
+
+    return $classString;
 }

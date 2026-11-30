@@ -23,6 +23,11 @@ class Path
         return $this->getPath();
     }
 
+    public static function fromSplFileInfo(\SplFileInfo $splFileInfo): self
+    {
+        return new self($splFileInfo->getPathname(), true);
+    }
+
     public function getPath(): string
     {
         if ($this->path === null) {
@@ -41,5 +46,10 @@ class Path
         }
 
         return basename($this->getPath());
+    }
+
+    public function getFolder(): Path
+    {
+        return new Path(dirname($this->getPath()), true);
     }
 }

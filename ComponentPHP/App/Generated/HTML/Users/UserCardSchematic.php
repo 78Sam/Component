@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Components\HTML\Users\user_card;
+namespace App\Generated\HTML\Users;
 
 use Core\Components\Models\Schematics\AbstractSchematic;
 
@@ -11,7 +11,7 @@ use Core\Components\Models\Schematics\AbstractSchematic;
  */
 final class UserCardSchematic extends AbstractSchematic
 {
-    public const string _USER_CARD = 'userCard';
+    public const string _USER_CARD = 'user_card';
 
     protected static function getRawPath(): string
     {

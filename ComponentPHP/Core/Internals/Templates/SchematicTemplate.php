@@ -21,25 +21,25 @@ class SchematicTemplate extends AbstractTemplate
     /**
      * @param array<string, ComponentInterface> $components
      */
-    public function getSchematic(array $components, Path $path): ComponentInterface
+    public function getSchematic(array $components, Path $componentPath, Path $schematicPath): ComponentInterface
     {
         $constants = [];
-        foreach ($components as $componentName => $component) {
+        foreach ($components as $componentName => $_) {
             $constants[] = $this
                 ->get(SchematicSchematic::_COMPONENT_CONSTANT, SchematicSchematic::getPath())
                 ->fill('constantName', FormattingService::underscoreToScreamingSnakeCase($componentName))
-                ->fill('name', FormattingService::underscoreToCamelCase($componentName))
+                ->fill('name', $componentName)
             ;
         }
 
-        $filename = $path->getFilename();
+        error_log($schematicPath->getPath());
 
         return $this
             ->get(SchematicSchematic::_CLASS, SchematicSchematic::getPath())
             ->fill('componentConstants', $this->collect($constants, "\n\t"))
-            ->fill('className', FormattingService::underscoreToPascalCase($filename))
-            ->fill('path', PathService::makeRelative($path->getPath()))
-            ->fill('namespace', pathToClassString($path))
+            ->fill('className', FormattingService::underscoreToPascalCase($componentPath->getFilename()))
+            ->fill('path', PathService::makeRelative($componentPath->getPath()))
+            ->fill('namespace', folderPathToNamespace($schematicPath->getFolder()))
         ;
     }
 }

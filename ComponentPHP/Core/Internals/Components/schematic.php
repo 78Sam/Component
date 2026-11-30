@@ -19,6 +19,7 @@ final class !@($className)Schematic extends AbstractSchematic
         return '!@($path)';
     }
 }
+
 !@(end)
 
 !@(component|component_constant)

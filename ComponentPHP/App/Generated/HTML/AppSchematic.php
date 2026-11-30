@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Components\HTML\app;
+namespace App\Generated\HTML;
 
 use Core\Components\Models\Schematics\AbstractSchematic;
 

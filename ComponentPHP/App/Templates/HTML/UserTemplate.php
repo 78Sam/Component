@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Templates\HTML;
 
-use App\Components\HTML\Users\user_card\UserCardSchematic;
+use App\Generated\HTML\Users\UserCardSchematic;
 use App\Models\User;
 use Core\Components\Models\Components\ComponentInterface;
 

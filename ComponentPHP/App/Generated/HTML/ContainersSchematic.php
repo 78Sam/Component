@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Components\HTML\containers;
+namespace App\Generated\HTML;
 
 use Core\Components\Models\Schematics\AbstractSchematic;
 
@@ -11,8 +11,8 @@ use Core\Components\Models\Schematics\AbstractSchematic;
  */
 final class ContainersSchematic extends AbstractSchematic
 {
-    public const string _SIMPLE_CONTAINER = 'simpleContainer';
-	public const string _DIV_CONTAINER = 'divContainer';
+    public const string _SIMPLE_CONTAINER = 'simple_container';
+	public const string _DIV_CONTAINER = 'div_container';
 
     protected static function getRawPath(): string
     {

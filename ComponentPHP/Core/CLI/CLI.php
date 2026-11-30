@@ -66,11 +66,11 @@ class CLI
 
         /** @var \SplFileInfo $file */
         foreach ($directoryIterator as $file) {
-            $path = new Path($file->getPathname(), true);
+            $componentFilePath = new Path($file->getPathname(), true);
 
-            $this->loggingService->log("Reading component file '{$path->getPath()}'");
+            $this->loggingService->log("Reading component file '{$componentFilePath->getPath()}'");
 
-            $loadedComponents = $componentService->loadFile($path);
+            $loadedComponents = $componentService->loadFile($componentFilePath);
             if ($loadedComponents === []) {
                 continue;
             }
@@ -78,11 +78,12 @@ class CLI
             foreach (array_keys($loadedComponents) as $componentName) {
                 $this->loggingService->log("Found component '{$componentName}'");
             }
-            $schematic = $schematicTemplate->getSchematic($loadedComponents, $path);
 
-            $schematicsPath = str_replace('App/Components', 'App/Generated', PathService::makeRelative($path->getPath()));
-            $filename = FormattingService::underscoreToPascalCase($path->getFilename()) . "Schematic";
-            $fullSchematicsPath = dirname(PathService::fromProjectDirectory($schematicsPath)) . "/{$filename}.php";
+            $relativeSchematicPath = str_replace('App/Components', 'App/Generated', PathService::makeRelative($componentFilePath->getPath()));
+            $filename = FormattingService::underscoreToPascalCase($componentFilePath->getFilename()) . "Schematic";
+            $fullSchematicsPath = dirname(PathService::fromProjectDirectory($relativeSchematicPath)) . "/{$filename}.php";
+
+            $schematic = $schematicTemplate->getSchematic($loadedComponents, $componentFilePath, new Path($fullSchematicsPath, true));
 
             if (!is_dir(dirname($fullSchematicsPath)) && !file_exists(dirname($fullSchematicsPath)))
             {
@@ -98,6 +99,6 @@ class CLI
     private function test(): void
     {
         var_dump(PSR4_NAMESPACES);
-        echo pathToClassString(new Path('/home/sam/Component/ComponentPHP/App/Generated/HTML/Users/UserCardSchematic.php', true));
+        echo folderPathToNamespace(new Path('/home/sam/Component/ComponentPHP/App/Generated/HTML/Users/UserCardSchematic.php', true)->getFolder());
     }
 }
