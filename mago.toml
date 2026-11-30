@@ -1,6 +1,6 @@
-#:schema https://mago.carthage.software/1.47.5/schema.json
+#:schema https://mago.carthage.software/1.62.0/schema.json
 # Welcome to Mago!
-# For full documentation, see https://mago.carthage.software/1.47.5/en/tools/overview/
+# For full documentation, see https://mago.carthage.software/1.62.0/en/tools/overview/
 version = "1"
 php-version = "8.5.0"
 
