@@ -16,13 +16,15 @@ use Core\Utility\Paths\Models\Path;
 
 abstract class AbstractTemplate implements TemplateInterface
 {
-    protected ComponentRegistry $componentRegistry;
+    protected static ?ComponentRegistry $componentRegistry = null;
 
     public function __construct(
         protected readonly ComponentService $componentService,
         protected readonly LoggingService $loggingService,
     ) {
-        $this->componentRegistry = new ComponentRegistry();
+        if (self::$componentRegistry === null) {
+            self::$componentRegistry = new ComponentRegistry();
+        }
         $this->setup();
     }
 
@@ -30,20 +32,30 @@ abstract class AbstractTemplate implements TemplateInterface
 
     public function loadFile(Path $path): self
     {
-        if ($this->componentRegistry->getWithDefault($path->getPath(), null) !== null) {
+        $staticClass = static::class;
+
+        if (self::$componentRegistry->getWithDefault($path->getPath(), null) !== null) {
+            $this->loggingService->log("Cache hit for file '{$path->getPath()}' in {$staticClass}", LoggingService::LEVEL_DEBUG);
+
             return $this;
         }
 
-        foreach ($this->componentService->loadFile($path) as $componentName => $component) {
-            $this->componentRegistry->set("{$path->getPath()}.{$componentName}", $component);
-        }
+        $this->loggingService->log("Cache miss for file '{$path->getPath()}' in {$staticClass}", LoggingService::LEVEL_DEBUG);
+
+        $components = $this->componentService->loadFile($path);
+        self::$componentRegistry->set($path->getPath(), $components);
 
         return $this;
     }
 
     public function get(string $name, Path $path): ComponentInterface
     {
-        $component = $this->componentRegistry->getWithDefault("{$path->getPath()}.{$name}", null);
+        $components = self::$componentRegistry->getWithDefault($path->getPath(), null);
+        if ($components === null) {
+            throw new \Exception("The file '{$path->getPath()}' has not been loaded");
+        }
+
+        $component = $components[$name] ?? null;
         if ($component === null) {
             throw new NonExistentComponentException($name, $path->getPath());
         }
