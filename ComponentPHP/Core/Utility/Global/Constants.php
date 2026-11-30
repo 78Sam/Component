@@ -8,3 +8,16 @@ if (!defined('CPHP_ROOT_DIR')) {
     /** @var string */
     define('CPHP_ROOT_DIR', PathService::normalisePath(dirname(__DIR__, levels: 3)));
 }
+
+if (!defined('PSR4_NAMESPACES')) {
+    /** @var \Composer\Autoload\ClassLoader $classLoader */
+    $classLoader = require PathService::combineSegments(CPHP_ROOT_DIR, 'vendor/autoload.php');
+    $psr4Namespaces = [];
+    foreach ($classLoader->getPrefixesPsr4() as $namespace => $paths) {
+        foreach ($paths as $path) {
+            $psr4Namespaces[PathService::normalisePath(realpath($path))] = trim($namespace, '\\');
+        }
+    }
+    /** @var array<string, string> */
+    define('PSR4_NAMESPACES', $psr4Namespaces);
+}

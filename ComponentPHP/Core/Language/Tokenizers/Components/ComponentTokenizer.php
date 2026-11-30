@@ -16,7 +16,8 @@ class ComponentTokenizer extends AbstractTokenizer
     private array $controlKeys;
     private int $longestKey;
 
-    public function __construct()
+    #[\Override]
+    protected function setup(): void
     {
         $this->controlKeys = [
             ComponentStartToken::IDENTIFIER => fn() => $this->captureControlSequence(ComponentStartToken::class),

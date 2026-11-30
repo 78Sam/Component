@@ -26,12 +26,6 @@ final class MainController extends AbstractController
         return new Response($this->homeTemplate->loadApp('Home', 'Welcome!'));
     }
 
-    #[Route(['/test'], 'app_test')]
-    public function test(): Response
-    {
-        return new Response($this->homeTemplate->loadTest());
-    }
-
     #[Route(['/users'], 'app_users')]
     public function viewUsers(): Response
     {

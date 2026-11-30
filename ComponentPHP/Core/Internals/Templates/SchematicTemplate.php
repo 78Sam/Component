@@ -39,6 +39,7 @@ class SchematicTemplate extends AbstractTemplate
             ->fill('componentConstants', $this->collect($constants, "\n\t"))
             ->fill('className', FormattingService::underscoreToPascalCase($filename))
             ->fill('path', PathService::makeRelative($path->getPath()))
+            ->fill('namespace', pathToClassString($path))
         ;
     }
 }

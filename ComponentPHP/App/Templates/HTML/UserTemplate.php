@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Templates\HTML;
 
-use App\Components\HTML\Users\UserCardSchematic;
+use App\Components\HTML\Users\user_card\UserCardSchematic;
 use App\Models\User;
 use Core\Components\Models\Components\ComponentInterface;
 
@@ -28,7 +28,7 @@ class UserTemplate extends AbstractBaseTemplate
         $userComponents = [];
         foreach ($users as $user) {
             $userComponents[] = $this
-                ->get(UserCardSchematic::COMPONENT_USER_CARD, UserCardSchematic::getPath())
+                ->get(UserCardSchematic::_USER_CARD, UserCardSchematic::getPath())
                 ->fillModel($user)
             ;
         }

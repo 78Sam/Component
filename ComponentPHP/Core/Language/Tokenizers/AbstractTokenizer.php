@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Core\Language\Tokenizers;
 
+use Core\Debug\DebugMetrics;
+use Core\Debug\Models\PerformanceSlice;
 use Core\Language\Tokens\AbstractToken;
 use Core\Language\Tokens\Components\BodyToken;
+use Core\Logging\Services\LoggingService;
 
 abstract class AbstractTokenizer
 {
@@ -17,8 +20,19 @@ abstract class AbstractTokenizer
     /** @var list<AbstractToken> */
     private array $result = [];
 
+    public function __construct(
+        protected readonly LoggingService $loggingService,
+    ) {
+        $this->setup();
+    }
+
+    abstract protected function setup(): void;
+
     abstract protected function handle(string $char);
 
+    /**
+     * @return list<AbstractToken>
+     */
     public function tokenize(string $context): array
     {
         $this->context = $context;
@@ -27,19 +41,27 @@ abstract class AbstractTokenizer
         $this->contextLength = strlen($this->context);
         $this->result = [];
 
-        while (!$this->isEof()) {
-            $handler = $this->handle($this->peek(1)[0]);
-            if ($handler) {
-                $this->captureBlock(BodyToken::class);
-                $handler();
+        $run = function() {
+            while (!$this->isEof()) {
+                $handler = $this->handle($this->peek(1)[0]);
+                if ($handler) {
+                    $this->captureBlock(BodyToken::class);
+                    $handler();
 
-                if ($this->isEof()) {
-                    break;
+                    if ($this->isEof()) {
+                        break;
+                    }
                 }
-            }
 
-            $this->consume();
-        }
+                $this->consume();
+            }
+        };
+
+        $performanceReport = DebugMetrics::benchmark($run);
+        $timeTakenSeconds = $performanceReport->timeTaken()["seconds"];
+        $tokensGenerated = count($this->result);
+
+        $this->loggingService->log("Generated a total of {$tokensGenerated} tokens in {$timeTakenSeconds}s", LoggingService::LEVEL_DEBUG);
 
         return $this->result;
     }

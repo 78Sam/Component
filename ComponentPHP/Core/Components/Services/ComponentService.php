@@ -14,6 +14,7 @@ use Core\Language\Nodes\Components\VariableNode;
 use Core\Language\Nodes\LeafNodeInterface;
 use Core\Language\Parsers\Components\ComponentParser;
 use Core\Language\Tokenizers\Components\ComponentTokenizer;
+use Core\Logging\Services\LoggingService;
 use Core\Utility\Paths\Models\Path;
 
 class ComponentService
@@ -21,6 +22,7 @@ class ComponentService
     public function __construct(
         private readonly ComponentTokenizer $componentTokenizer,
         private readonly ComponentParser $componentParser,
+        private readonly LoggingService $loggingService,
     ) {}
 
     // TODO: Should we make all paths actually be an instance of PathService so we never have to double check
@@ -33,7 +35,13 @@ class ComponentService
             throw new MissingFileException($path);
         }
 
+        $this->loggingService->log("Loading file '{$path->getPath()}'", LoggingService::LEVEL_DEBUG);
+
         $tokens = $this->componentTokenizer->tokenize(file_get_contents($path->getPath()));
+        if ($tokens === []) {
+            return [];
+        }
+
         $rootNode = $this->componentParser->parse($tokens);
 
         /** @var array<string, Component> $components */

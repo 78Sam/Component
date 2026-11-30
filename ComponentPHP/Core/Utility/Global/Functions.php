@@ -5,7 +5,7 @@ declare(strict_types=1);
 use Core\Debug\DebugMetrics;
 use Core\DependencyInjection\Container;
 use Core\Internals\Templates\DebugTemplate;
-use Core\Utility\Paths\Services\PathService;
+use Core\Utility\Paths\Models\Path;
 
 if (!function_exists('dump')) {
     function dump(mixed ...$values): void
@@ -15,6 +15,23 @@ if (!function_exists('dump')) {
 
         echo $debugTemplate->getDump(DebugMetrics::getBacktrace(), ...$values)->render();
     }
+}
+
+function pathToClassString(Path $pathModel, bool $checkClassExists = false): ?string
+{
+    $filePath = substr($pathModel->getPath(), 0, -5);
+    foreach (PSR4_NAMESPACES as $path => $namespace) {
+        if (str_contains($filePath, $path)) {
+            $classString = str_replace('/', '\\', str_replace($path, $namespace, $filePath));
+            if ($checkClassExists && !class_exists($classString)) {
+                continue;
+            }
+
+            return $classString;
+        }
+    }
+
+    return null;
 }
 
 /**
@@ -27,22 +44,5 @@ function fileToClassString(\SplFileInfo $file): ?string
         return null;
     }
 
-    $realPath = $file->getRealPath();
-    if ($realPath === false) {
-        return null;
-    }
-
-    $filePath = substr(PathService::normalisePath($realPath), 0, -4);
-    foreach (PSR4_NAMESPACES as $path => $namespace) {
-        if (str_contains($filePath, $path)) {
-            $classString = str_replace('/', '\\', str_replace($path, $namespace, $filePath));
-            if (!class_exists($classString)) {
-                continue;
-            }
-
-            return $classString;
-        }
-    }
-
-    return null;
+    return pathToClassString(new Path($file->getRealPath(), true), true);
 }

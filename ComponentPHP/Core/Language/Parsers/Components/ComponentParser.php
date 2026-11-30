@@ -24,7 +24,7 @@ class ComponentParser extends AbstractParser
 {
     // TODO: The generator is cool but a simple integer might be better
 
-    public function parse(array $tokens): RootNode
+    protected function runParse(array $tokens): RootNode
     {
         $generator = $this->tokenGenerator($tokens);
 
@@ -41,7 +41,7 @@ class ComponentParser extends AbstractParser
     /**
      * @param \Generator<int, AbstractToken, void, void> $generator
      */
-    public function matchToken(\Generator $generator, BranchNodeInterface $parent, AbstractToken $token): AbstractNode
+    private function matchToken(\Generator $generator, BranchNodeInterface $parent, AbstractToken $token): AbstractNode
     {
         $tokenClass = $token::class;
 
@@ -56,7 +56,7 @@ class ComponentParser extends AbstractParser
     /**
      * @param \Generator<int, AbstractToken, void, void> $generator
      */
-    public function parseComponent(
+    private function parseComponent(
         \Generator $generator,
         BranchNodeInterface $parent,
         ComponentStartToken $token,
@@ -76,7 +76,7 @@ class ComponentParser extends AbstractParser
         throw new UnclosedTokenException(ComponentStartToken::class);
     }
 
-    public function parseVariable(
+    private function parseVariable(
         \Generator $_generator,
         BranchNodeInterface $parent,
         VariableToken $token,

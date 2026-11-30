@@ -49,6 +49,8 @@ class CLI
 
     private function generate(): void
     {
+        $this->loggingService->log("Generating schematics");
+
         $container = Container::getInstance();
 
         $componentsFolderPath = new Path('App/Components');
@@ -69,6 +71,10 @@ class CLI
             $this->loggingService->log("Reading component file '{$path->getPath()}'");
 
             $loadedComponents = $componentService->loadFile($path);
+            if ($loadedComponents === []) {
+                continue;
+            }
+
             foreach (array_keys($loadedComponents) as $componentName) {
                 $this->loggingService->log("Found component '{$componentName}'");
             }
@@ -91,6 +97,7 @@ class CLI
 
     private function test(): void
     {
-        echo PathService::makeRelative('/home/sam/Component/ComponentPHP/Core/Internals/Components/schematic.php');
+        var_dump(PSR4_NAMESPACES);
+        echo pathToClassString(new Path('/home/sam/Component/ComponentPHP/App/Generated/HTML/Users/UserCardSchematic.php', true));
     }
 }
