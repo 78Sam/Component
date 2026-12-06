@@ -52,7 +52,7 @@ class Kernel
         $this->loggingService->log("Booting kernel ({$this->workerId})");
     }
 
-    public function handleRequest(array $server, array $get, array $post, array $files, array $cookies): void
+    public function handleRequest(): void
     {
         $this->container->clearCache();
 

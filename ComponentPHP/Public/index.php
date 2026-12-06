@@ -23,7 +23,7 @@ $kernel->boot();
 
 $handler = static function () use ($kernel) {
     try {
-        $kernel->handleRequest($_SERVER, $_GET, $_POST, $_FILES, $_COOKIE);
+        $kernel->handleRequest();
     } catch (\Throwable $exception) {
         dump($exception);
     }

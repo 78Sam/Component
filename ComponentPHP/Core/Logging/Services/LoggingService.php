@@ -6,6 +6,7 @@ namespace Core\Logging\Services;
 
 use Core\Debug\DebugMetrics;
 use Core\Utility\Console;
+use Core\Utility\Paths\Services\PathService;
 use Core\Utility\Services\DateTimeService;
 
 class LoggingService
@@ -31,13 +32,14 @@ class LoggingService
 
         $now = DateTimeService::stringNow(microseconds: true);
         $backtrace = DebugMetrics::getBacktrace(2);
+        $fileInfo = PathService::makeRelative($backtrace->file) . ":{$backtrace->line}";
 
-        $log = "[{$now}] ({$backtrace})";
-        static::$logs[] = "{$log} | {$message}";
+        $log = "[{$now} ({$fileInfo})";
+        static::$logs[] = "{$level} {$log} | {$message}";
 
         file_put_contents(
             'php://stderr',
-            Console::message($log, background: $background, newline: false) . " | {$message}\n",
+            Console::message($level, background: $background, newline: false) . " {$log} | {$message}\n",
         );
     }
 
