@@ -7,3 +7,7 @@ V1.0:
 And beyond:
 - Migrations?
 - Better logging?
+
+!@(asset|styles/something.css)
+
+!@(dump|assets)

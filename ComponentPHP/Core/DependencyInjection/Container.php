@@ -115,17 +115,15 @@ final class Container
         }
 
         $staticConstructor = false;
-        if ($constructor->getModifiers() === \ReflectionMethod::IS_PRIVATE) {
+        if ($constructor->isPrivate()) {
             if (!$reflectionClass->hasMethod('getInstance')) {
                 throw new \Exception("Class has private constructor and no 'getInstance' method");
             }
 
-            $constructor = $reflectionClass->getMethod('getInstance');
             $staticConstructor = true;
-
-            $modifiers = $constructor->getModifiers();
-            if ($modifiers !== (\ReflectionMethod::IS_PUBLIC | \ReflectionMethod::IS_STATIC)) {
-                throw new \Exception("'getInstance' method should be public static ({$modifiers})");
+            $constructor = $reflectionClass->getMethod('getInstance');
+            if (!$constructor->isPublic() || !$constructor->isStatic()) {
+                throw new \Exception("'getInstance' method should be public static");
             }
         }
 

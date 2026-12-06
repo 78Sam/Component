@@ -5,41 +5,55 @@ declare(strict_types=1);
 namespace Core\Logging\Services;
 
 use Core\Debug\DebugMetrics;
+use Core\Logging\Enums\LogLevel;
 use Core\Utility\Console;
 use Core\Utility\Paths\Services\PathService;
 use Core\Utility\Services\DateTimeService;
 
 class LoggingService
 {
-    public const string LEVEL_DEBUG = 'debug';
-    public const string LEVEL_INFO = 'info';
-    public const string LEVEL_WARNING = 'warning';
-    public const string LEVEL_ERROR = 'error';
-
-    private const array LEVEL_MAP = [
-        self::LEVEL_DEBUG => Console::BG_COLOUR_GREEN,
-        self::LEVEL_INFO => Console::BG_COLOUR_BLUE,
-        self::LEVEL_WARNING => Console::BG_COLOUR_YELLOW,
-        self::LEVEL_ERROR => Console::BG_COLOUR_RED,
-    ];
-
     /** @var list<string> */
     private static array $logs = [];
 
-    public function log(string $message, string $level = self::LEVEL_INFO): void
+    /** @var list<LogLevel> */
+    private static array $excludedLevels = [];
+
+    private static ?string $workerId = null;
+
+    public static function setWorkerId(string $workerId): void
     {
-        $background = self::LEVEL_MAP[$level] ?? self::LEVEL_MAP[self::LEVEL_INFO];
+        self::$workerId = $workerId;
+    }
+
+    public static function addExcludedLevel(LogLevel $level): void
+    {
+        if (!in_array($level, self::$excludedLevels, true)) {
+            self::$excludedLevels[] = $level;
+        }
+    }
+
+    public function log(string $message, LogLevel $level = LogLevel::Info): void
+    {
+        if (in_array($level, self::$excludedLevels, true)) {
+            return;
+        }
 
         $now = DateTimeService::stringNow(microseconds: true);
-        $backtrace = DebugMetrics::getBacktrace(2);
-        $fileInfo = PathService::makeRelative($backtrace->file) . ":{$backtrace->line}";
+        $backtrace = DebugMetrics::getBacktrace();
 
-        $log = "[{$now} ({$fileInfo})";
-        static::$logs[] = "{$level} {$log} | {$message}";
+        $workerId = (IS_FRANKEN && self::$workerId !== null) ? self::$workerId . ' ' : '';
+        $codeAndDateTime = "[{$level->getShortcode()}@{$now}]";
+        $fileAndMessage = '' . PathService::makeRelative($backtrace->file) . ":{$backtrace->line} > {$message}";
+
+        self::$logs[] = "{$workerId}{$codeAndDateTime} {$fileAndMessage}";
 
         file_put_contents(
             'php://stderr',
-            Console::message($level, background: $background, newline: false) . " {$log} | {$message}\n",
+            $workerId . Console::message(
+                $codeAndDateTime,
+                background: $level->getColour(),
+                newline: false
+            ) . " {$fileAndMessage}\n",
         );
     }
 

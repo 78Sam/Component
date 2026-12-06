@@ -9,6 +9,7 @@ use App\Models\Song;
 use App\Models\User;
 use App\Templates\SQL\MusicTemplate;
 use Core\Database\Services\DatabaseService;
+use Core\Logging\Enums\LogLevel;
 use Core\Logging\Services\LoggingService;
 use Core\Routing\Enums\ResponseCode;
 use Core\Routing\Models\Requests\Request;
@@ -100,7 +101,7 @@ final class MusicService
         if (move_uploaded_file($temporaryPath, $destination) === false) {
             unlink($temporaryPath);
             unlink($destination);
-            $this->loggingService->log('Failed to move file', LoggingService::LEVEL_ERROR);
+            $this->loggingService->log('Failed to move file', LogLevel::Error);
 
             return null;
         }

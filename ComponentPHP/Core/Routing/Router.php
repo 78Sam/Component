@@ -6,6 +6,7 @@ namespace Core\Routing;
 
 use Core\DependencyInjection\Container;
 use Core\DependencyInjection\Services\ReflectionService;
+use Core\Logging\Enums\LogLevel;
 use Core\Routing\Enums\ResponseCode;
 use Core\Routing\Models\Requests\Request;
 use Core\Routing\Models\Responses\Response;
@@ -26,11 +27,15 @@ class Router extends AbstractRouter
     {
         $siteMapEntry = $this->findRoute($request);
         if ($siteMapEntry === null) {
+            $this->loggingService->log("No route found for '{$request->route}'", LogLevel::Warning);
+
             return new Response('<h1>404</h1>', ResponseCode::NotFound);
         }
 
         $route = $siteMapEntry->routeAttribute->newInstance();
         if ($route->HTTPVerbs !== [] && !in_array($request->method, $route->HTTPVerbs, true)) {
+            $this->loggingService->log("Wrong HTTP verb for '{$request->route}'", LogLevel::Warning);
+
             return new Response('<h1>405</h1>', ResponseCode::MethodNotAllowed);
         }
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Core\Utility\Services;
 
+use Core\Logging\Enums\LogLevel;
 use Core\Logging\Services\LoggingService;
 
 final class ClassFinderService
@@ -25,7 +26,7 @@ final class ClassFinderService
     {
         $results = [];
         if (!file_exists($path) || !is_dir($path)) {
-            $this->loggingService->log("Path '{$path}' doesn't exist", LoggingService::LEVEL_WARNING);
+            $this->loggingService->log("Path '{$path}' doesn't exist", LogLevel::Warning);
 
             return [];
         }

@@ -11,6 +11,7 @@ use Core\Components\Models\Components\ComponentRegistry;
 use Core\Components\Models\Sockets\SocketMap;
 use Core\Components\Services\ComponentService;
 use Core\Components\Templates\TemplateInterface;
+use Core\Logging\Enums\LogLevel;
 use Core\Logging\Services\LoggingService;
 use Core\Utility\Paths\Models\Path;
 
@@ -35,12 +36,12 @@ abstract class AbstractTemplate implements TemplateInterface
         $staticClass = static::class;
 
         if (self::$componentRegistry->getWithDefault($path->getPath(), null) !== null) {
-            $this->loggingService->log("Cache hit for file '{$path->getPath()}' in {$staticClass}", LoggingService::LEVEL_DEBUG);
+            $this->loggingService->log("Cache hit for file '{$path->getPath()}' in {$staticClass}", LogLevel::Debug);
 
             return $this;
         }
 
-        $this->loggingService->log("Cache miss for file '{$path->getPath()}' in {$staticClass}", LoggingService::LEVEL_DEBUG);
+        $this->loggingService->log("Cache miss for file '{$path->getPath()}' in {$staticClass}", LogLevel::Debug);
 
         $components = $this->componentService->loadFile($path);
         self::$componentRegistry->set($path->getPath(), $components);

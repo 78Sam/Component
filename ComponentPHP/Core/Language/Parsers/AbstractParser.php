@@ -7,6 +7,7 @@ namespace Core\Language\Parsers;
 use Core\Debug\DebugMetrics;
 use Core\Language\Nodes\Components\RootNode;
 use Core\Language\Tokens\AbstractToken;
+use Core\Logging\Enums\LogLevel;
 use Core\Logging\Services\LoggingService;
 
 abstract class AbstractParser implements ParserInterface
@@ -22,7 +23,7 @@ abstract class AbstractParser implements ParserInterface
     {
         $performanceReport = DebugMetrics::benchmark(fn() => $this->runParse($tokens));
         $timeTakenSeconds = $performanceReport->timeTaken()['seconds'];
-        $this->loggingService->log("Parsed in {$timeTakenSeconds}s", LoggingService::LEVEL_DEBUG);
+        $this->loggingService->log("Parsed in {$timeTakenSeconds}s", LogLevel::Performance);
 
         return $performanceReport->returnValue;
     }

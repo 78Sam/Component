@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Core\Debug\DebugMetrics;
 use Core\DependencyInjection\Container;
 use Core\Internals\Templates\DebugTemplate;
+use Core\Logging\Enums\LogLevel;
 use Core\Logging\Services\LoggingService;
 use Core\Utility\Paths\Models\Path;
 
@@ -17,6 +18,8 @@ if (!function_exists('dump')) {
         echo $debugTemplate->getDump(DebugMetrics::getBacktrace(), ...$values)->render();
     }
 }
+
+// TODO: Below two functions should be in their own class
 
 function folderPathToNamespace(Path $pathModel): ?string
 {
@@ -34,7 +37,7 @@ function folderPathToNamespace(Path $pathModel): ?string
 
     Container::getInstance()->get(LoggingService::class)->log(
         "Failed to create a representative namespace for '{$pathModel->getPath()}'",
-        LoggingService::LEVEL_WARNING,
+        LogLevel::Warning,
     );
 
     return null;
@@ -51,7 +54,7 @@ function fileToClassString(\SplFileInfo $file): ?string
     if ($file->getExtension() !== 'php') {
         $loggingService->log(
             "Failed to create a representative class-string for '{$path->getPath()}' as its not a PHP file",
-            LoggingService::LEVEL_WARNING,
+            LogLevel::Warning,
         );
 
         return null;
@@ -61,7 +64,7 @@ function fileToClassString(\SplFileInfo $file): ?string
     if ($namespace === null) {
         $loggingService->log(
             "Failed to create a representative class-string for '{$path->getPath()}' as there is no namespace",
-            LoggingService::LEVEL_WARNING,
+            LogLevel::Warning,
         );
 
         return null;
@@ -69,7 +72,7 @@ function fileToClassString(\SplFileInfo $file): ?string
 
     $classString = "{$namespace}\\{$path->getFilename()}";
     if (!class_exists($classString)) {
-        $loggingService->log("The created class-string {$classString} doesn't exist", LoggingService::LEVEL_WARNING);
+        $loggingService->log("The created class-string {$classString} doesn't exist", LogLevel::Warning);
 
         return null;
     }

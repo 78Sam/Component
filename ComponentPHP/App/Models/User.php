@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use Core\Utility\Services\DateTimeService;
+
 readonly class User
 {
     public function __construct(
@@ -14,6 +16,6 @@ readonly class User
 
     public function getAccountCreatedAt(): string
     {
-        return $this->accountCreatedAt->format('Y-m-d H:i:s');
+        return DateTimeService::toString($this->accountCreatedAt);
     }
 }

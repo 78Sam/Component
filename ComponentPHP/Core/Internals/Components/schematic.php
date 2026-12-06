@@ -1,6 +1,8 @@
 !@(component|class)
 <?php
 
+//! Automatically generated, do not edit
+
 declare(strict_types=1);
 
 namespace !@($namespace);

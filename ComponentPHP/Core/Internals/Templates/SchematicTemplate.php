@@ -24,11 +24,12 @@ class SchematicTemplate extends AbstractTemplate
     public function getSchematic(array $components, Path $componentPath, Path $schematicPath): ComponentInterface
     {
         $constants = [];
-        foreach ($components as $componentName => $_) {
-            $constants[] = $this->get(SchematicSchematic::_COMPONENT_CONSTANT, SchematicSchematic::getPath())->fill(
-                'constantName',
-                FormattingService::underscoreToScreamingSnakeCase($componentName),
-            )->fill('name', $componentName);
+        foreach (array_keys($components) as $componentName) {
+            $constants[] = $this
+                ->get(SchematicSchematic::_COMPONENT_CONSTANT, SchematicSchematic::getPath())
+                ->fill('constantName', FormattingService::underscoreToScreamingSnakeCase($componentName))
+                ->fill('name', $componentName)
+            ;
         }
 
         return $this

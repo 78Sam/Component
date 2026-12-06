@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Core\Utility\Paths\Services;
 
+use Core\Utility\Paths\Models\Path;
+
 final class PathService
 {
     // TODO: Test suite
@@ -16,9 +18,11 @@ final class PathService
     /**
      * Turn an absolute path into one relative to the project directory
      */
-    public static function makeRelative(string $path): string
+    public static function makeRelative(string|Path $path): string
     {
-        return substr(self::normalisePath($path), strlen(self::getProjectDirectory()) + 1);
+        $rawPath = $path instanceof Path ? $path->getPath() : self::normalisePath($path);
+
+        return substr(self::normalisePath($rawPath), strlen(self::getProjectDirectory()) + 1);
     }
 
     public static function normalisePath(string $path): string
@@ -53,5 +57,25 @@ final class PathService
         $filename = $file->getFilename();
 
         return substr($filename, 0, strlen($filename) - strlen(".{$file->getExtension()}"));
+    }
+
+    public static function isDirectory(Path $path): bool
+    {
+        return is_dir($path->getPath());
+    }
+
+    public static function createDirectoryIfNotExists(Path $path, bool $recursive = true): void
+    {
+        if (self::isDirectory($path)) {
+            return;
+        }
+
+        $rawPath = $path->getPath();
+        $fileExists = file_exists($rawPath);
+        if ($fileExists) {
+            throw new \Exception("Regular file exists at location of new directory '{$rawPath}'");
+        }
+
+        mkdir($rawPath, recursive: $recursive);
     }
 }

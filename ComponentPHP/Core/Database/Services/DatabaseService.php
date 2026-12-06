@@ -6,6 +6,7 @@ namespace Core\Database\Services;
 
 use Core\Components\Models\Components\ComponentInterface;
 use Core\Database\Exceptions\NoConnectionException;
+use Core\Logging\Enums\LogLevel;
 use Core\Logging\Services\LoggingService;
 
 class DatabaseService
@@ -175,7 +176,7 @@ class DatabaseService
         try {
             $result = $statement->execute($values);
         } catch (\Throwable $e) {
-            $this->loggingService->log("Failed query: '{$statement->queryString}'", LoggingService::LEVEL_ERROR);
+            $this->loggingService->log("Failed query: '{$statement->queryString}'", LogLevel::Error);
 
             throw $e;
         }

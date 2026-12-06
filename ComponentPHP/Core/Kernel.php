@@ -6,6 +6,7 @@ namespace Core;
 
 use Core\Config\AbstractConfig;
 use Core\DependencyInjection\Container;
+use Core\Logging\Enums\LogLevel;
 use Core\Logging\Services\LoggingService;
 use Core\Routing\Router;
 use Core\Routing\RouterInterface;
@@ -16,40 +17,46 @@ use Core\Utility\Services\ClassFinderService;
 
 class Kernel
 {
-    public readonly bool $isFranken;
     public readonly Container $container;
 
-    private readonly RouterInterface $routingService;
-    private readonly ClassFinderService $classFinderService;
     private readonly LoggingService $loggingService;
+    private readonly RouterInterface $routingService;
 
     /** @var list<AbstractConfig> */
-    private array $configFiles = [];
+    private array $configClasses = [];
 
     public function __construct(
         public readonly string $workerId,
     ) {
-        $this->isFranken = ($_SERVER['SERVER_SOFTWARE'] ?? null) === 'FrankenPHP';
         $this->container = Container::getInstance();
-        $this->routingService = $this->container->get(Router::class);
-        $this->classFinderService = $this->container->get(ClassFinderService::class);
         $this->loggingService = $this->container->get(LoggingService::class);
+        $this->loggingService::setWorkerId($this->workerId);
 
-        $configFileReflectionClasses = $this->classFinderService->byExtension(
-            PathService::fromProjectDirectory('App', 'Config'),
-            AbstractConfig::class,
-        );
+        $configFileReflectionClasses = $this->container
+            ->get(ClassFinderService::class)
+            ->byExtension(
+                PathService::fromProjectDirectory('App', 'Config'),
+                AbstractConfig::class,
+            )
+        ;
+
         foreach ($configFileReflectionClasses as $configFileReflectionClass) {
-            $this->configFiles[] = $this->container->get($configFileReflectionClass->name);
+            $this->configClasses[] = $this->container->get($configFileReflectionClass->name);
         }
     }
 
     public function boot(): void
     {
-        foreach ($this->configFiles as $configFile) {
+        // Pre-boot configs
+
+        foreach ($this->configClasses as $configFile) {
             $configFile->onKernelBoot($this);
         }
-        $this->loggingService->log("Booting kernel ({$this->workerId})");
+
+        // Boot
+
+        $this->loggingService->log("Booting kernel");
+        $this->routingService = $this->container->get(Router::class);
     }
 
     public function handleRequest(): void
@@ -60,11 +67,13 @@ class Kernel
         try {
             SessionService::startSession();
 
+            $this->loggingService->log("Request sent", LogLevel::Info);
             $request = RequestService::buildRequestFromGlobals();
-            foreach ($this->configFiles as $configFile) {
+            foreach ($this->configClasses as $configFile) {
                 $configFile->preRequest($this, $request);
             }
             $response = $this->routingService->handleRequest($request);
+            $this->loggingService->log("Response received", LogLevel::Info);
 
             header("Content-Type: {$response->contentType}");
             foreach ($response->headers as $name => $value) {
@@ -85,10 +94,10 @@ class Kernel
 
     public function shutdown(): void
     {
-        foreach ($this->configFiles as $configFile) {
+        foreach ($this->configClasses as $configFile) {
             $configFile->preKernelShutdown($this);
         }
-        $this->loggingService->log("Shutting down ({$this->workerId})");
+        $this->loggingService->log("Shutting down");
         $this->loggingService->writeLogs(PathService::fromProjectDirectory('Logs', 'log.log'));
     }
 }

@@ -11,16 +11,7 @@ use Core\Temp\TempClass;
 use Core\Utility\Paths\Models\Path;
 use Core\Utility\Paths\Services\PathService;
 
-/** @var \Composer\Autoload\ClassLoader $classLoader */
-$classLoader = require_once dirname(__DIR__) . '/vendor/autoload.php';
-$psr4Namespaces = [];
-foreach ($classLoader->getPrefixesPsr4() as $namespace => $paths) {
-    foreach ($paths as $path) {
-        $psr4Namespaces[PathService::normalisePath(realpath($path))] = trim($namespace, '\\');
-    }
-}
-/** @var array<string, string> */
-define('PSR4_NAMESPACES', $psr4Namespaces);
+require_once dirname(__DIR__) . '/vendor/autoload.php';
 
 $container = Container::getInstance();
 $simpleTemplate = $container->get(SimpleTemplate::class);

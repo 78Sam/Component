@@ -21,3 +21,7 @@ if (!defined('PSR4_NAMESPACES')) {
     /** @var array<string, string> */
     define('PSR4_NAMESPACES', $psr4Namespaces);
 }
+
+if (!defined('IS_FRANKEN')) {
+    define('IS_FRANKEN', ($_SERVER['SERVER_SOFTWARE'] ?? null) === 'FrankenPHP');
+}

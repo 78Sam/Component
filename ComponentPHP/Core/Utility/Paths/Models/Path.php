@@ -39,6 +39,7 @@ class Path
         return $this->path;
     }
 
+    // TODO: I think this should probably be in PathService
     public function getFilename(bool $withExtension = false): string
     {
         if (!$withExtension) {

@@ -1,15 +1,13 @@
 <?php
 
-$x = [
-    1,
-    'hi',
-    1.2,
-    true,
-    new \DateTime(),
-    ['a'],
-    null,
-];
+$cwd = __DIR__;
 
-foreach ($x as $p) {
-    echo gettype($p) . PHP_EOL;
+echo $cwd . PHP_EOL;
+$path = "{$cwd}/afolder";
+
+if (is_dir($path)) {
+    if (file_exists($path)) {
+        echo "File yup\n";
+    }
+    echo "Yup\n";
 }

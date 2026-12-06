@@ -8,6 +8,7 @@ use Core\Debug\DebugMetrics;
 use Core\Debug\Models\PerformanceSlice;
 use Core\Language\Tokens\AbstractToken;
 use Core\Language\Tokens\Components\BodyToken;
+use Core\Logging\Enums\LogLevel;
 use Core\Logging\Services\LoggingService;
 
 abstract class AbstractTokenizer
@@ -63,7 +64,7 @@ abstract class AbstractTokenizer
 
         $this->loggingService->log(
             "Generated a total of {$tokensGenerated} tokens in {$timeTakenSeconds}s",
-            LoggingService::LEVEL_DEBUG,
+            LogLevel::Performance,
         );
 
         return $this->result;

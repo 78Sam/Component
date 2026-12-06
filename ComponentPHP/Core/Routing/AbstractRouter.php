@@ -6,6 +6,7 @@ namespace Core\Routing;
 
 use Core\DependencyInjection\Container;
 use Core\DependencyInjection\Services\ReflectionService;
+use Core\Logging\Enums\LogLevel;
 use Core\Logging\Services\LoggingService;
 use Core\Middleware\Attributes\MiddlewareAttributeInterface;
 use Core\Routing\Attributes\Route;
@@ -37,6 +38,8 @@ abstract class AbstractRouter implements RouterInterface
     {
         $siteMapEntry = $this->siteMap->getSiteMapEntryByRoute($request->route);
         if ($siteMapEntry !== null) {
+            $this->loggingService->log("Found static route for '{$request->route}'", LogLevel::Success);
+
             return $siteMapEntry;
         }
 
@@ -46,6 +49,8 @@ abstract class AbstractRouter implements RouterInterface
         foreach ($dynamicSiteMapEntries as $dynamicSiteMapEntry) {
             // #'s to avoid the pain of escaping all the /'s
             if (preg_match($dynamicSiteMapEntry->asPattern(), $request->route) === 1) {
+                $this->loggingService->log("Found static route for '{$request->route}'", LogLevel::Success);
+
                 return $dynamicSiteMapEntry;
             }
         }
@@ -126,10 +131,10 @@ abstract class AbstractRouter implements RouterInterface
 
         $controllers = [];
         foreach ($this->getControllerFolders() as $controllerFolder) {
-            $this->loggingService->log("Searching folder: '{$controllerFolder}'", LoggingService::LEVEL_DEBUG);
+            $this->loggingService->log("Searching folder: '{$controllerFolder}'", LogLevel::Debug);
             $foundControllers = $this->classFinderService->byExtension($controllerFolder, AbstractController::class);
             foreach ($foundControllers as $foundController) {
-                $this->loggingService->log("Found controller: '{$foundController->name}'", LoggingService::LEVEL_DEBUG);
+                $this->loggingService->log("Found controller: '{$foundController->name}'", LogLevel::Debug);
                 $controllers[] = $foundController;
             }
         }

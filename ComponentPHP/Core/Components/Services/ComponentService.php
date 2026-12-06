@@ -14,6 +14,7 @@ use Core\Language\Nodes\Components\VariableNode;
 use Core\Language\Nodes\LeafNodeInterface;
 use Core\Language\Parsers\Components\ComponentParser;
 use Core\Language\Tokenizers\Components\ComponentTokenizer;
+use Core\Logging\Enums\LogLevel;
 use Core\Logging\Services\LoggingService;
 use Core\Utility\Paths\Models\Path;
 
@@ -35,7 +36,7 @@ class ComponentService
             throw new MissingFileException($path);
         }
 
-        $this->loggingService->log("Loading file '{$path->getPath()}'", LoggingService::LEVEL_DEBUG);
+        $this->loggingService->log("Loading file '{$path->getPath()}'", LogLevel::Debug);
 
         $tokens = $this->componentTokenizer->tokenize(file_get_contents($path->getPath()));
         if ($tokens === []) {
