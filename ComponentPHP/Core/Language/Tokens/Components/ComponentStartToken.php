@@ -4,22 +4,22 @@ declare(strict_types=1);
 
 namespace Core\Language\Tokens\Components;
 
-use Core\Language\Tokens\ClosableTokenInterface;
-
-readonly class ComponentStartToken extends AbstractControlSequenceToken implements ClosableTokenInterface
+final readonly class ComponentStartToken extends AbstractControlSequenceToken
 {
     public const string IDENTIFIER = '!@(component|';
+
+    private const string PATTERN = '/^!@\(component\|(?<component_name>\w+)\)$/';
 
     #[\Override]
     public static function getIdentifier(): string
     {
-        return '/^!@\(component\|(?<component_name>\w+)\)$/';
+        return self::IDENTIFIER;
     }
 
     public function getName(): string
     {
         $matches = [];
-        preg_match(self::getIdentifier(), $this->body, $matches);
+        preg_match(self::PATTERN, $this->body, $matches);
 
         return $matches['component_name'];
     }

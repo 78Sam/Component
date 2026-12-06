@@ -4,20 +4,22 @@ declare(strict_types=1);
 
 namespace Core\Language\Tokens\Components;
 
-readonly class VariableToken extends AbstractControlSequenceToken
+final readonly class VariableToken extends AbstractControlSequenceToken
 {
     public const string IDENTIFIER = '!@($';
+
+    public const string PATTERN = '/^!@\(\$(?<variable_name>\w+)\)$/';
 
     #[\Override]
     public static function getIdentifier(): string
     {
-        return '/^!@\(\$(?<variable_name>\w+)\)$/';
+        return self::IDENTIFIER;
     }
 
     public function getName(): string
     {
         $matches = [];
-        preg_match(self::getIdentifier(), $this->body, $matches);
+        preg_match(self::PATTERN, $this->body, $matches);
 
         return $matches['variable_name'];
     }

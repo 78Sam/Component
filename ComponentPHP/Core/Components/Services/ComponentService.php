@@ -9,6 +9,7 @@ use Core\Components\Models\Components\Component;
 use Core\Components\Models\Components\ComponentInterface;
 use Core\Components\Models\Sockets\SocketMap;
 use Core\Language\Nodes\BranchNodeInterface;
+use Core\Language\Nodes\Components\AssetLoadNode;
 use Core\Language\Nodes\Components\ComponentNode;
 use Core\Language\Nodes\Components\VariableNode;
 use Core\Language\Nodes\LeafNodeInterface;
@@ -60,6 +61,13 @@ class ComponentService
 
                     continue;
                 }
+
+                if ($leafNode instanceof AssetLoadNode) {
+                    $this->loggingService->log("Found asset load node '{$leafNode->getValue()}'");
+                    
+                    continue;
+                }
+
                 $socketMap->add(SocketMap::PLACEHOLDER_KEY, $leafNode->getValue());
             }
             $components[$componentNode->name] = new Component($componentNode->name, $socketMap);

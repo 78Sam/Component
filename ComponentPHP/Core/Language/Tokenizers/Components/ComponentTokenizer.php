@@ -6,9 +6,11 @@ namespace Core\Language\Tokenizers\Components;
 
 use Core\Language\Tokenizers\AbstractTokenizer;
 use Core\Language\Tokens\Components\AbstractControlSequenceToken;
+use Core\Language\Tokens\Components\AssetLoadToken;
 use Core\Language\Tokens\Components\ComponentEndToken;
 use Core\Language\Tokens\Components\ComponentStartToken;
 use Core\Language\Tokens\Components\VariableToken;
+use Core\Logging\Enums\LogLevel;
 
 class ComponentTokenizer extends AbstractTokenizer
 {
@@ -20,9 +22,10 @@ class ComponentTokenizer extends AbstractTokenizer
     protected function setup(): void
     {
         $this->controlKeys = [
-            ComponentStartToken::IDENTIFIER => fn() => $this->captureControlSequence(ComponentStartToken::class),
-            ComponentEndToken::IDENTIFIER => fn() => $this->captureControlSequence(ComponentEndToken::class),
-            VariableToken::IDENTIFIER => fn() => $this->captureControlSequence(VariableToken::class),
+            ComponentStartToken::getIdentifier() => fn() => $this->captureControlSequence(ComponentStartToken::class),
+            ComponentEndToken::getIdentifier() => fn() => $this->captureControlSequence(ComponentEndToken::class),
+            VariableToken::getIdentifier() => fn() => $this->captureControlSequence(VariableToken::class),
+            AssetLoadToken::getIdentifier() => fn() => $this->captureControlSequence(AssetLoadToken::class),
         ];
         $this->longestKey = max(array_map(fn(string $key): int => strlen($key), array_keys($this->controlKeys)));
     }
@@ -41,6 +44,7 @@ class ComponentTokenizer extends AbstractTokenizer
 
         for ($i = $this->longestKey; $i > 0; $i--) {
             $controlKey = $this->controlKeys[$this->quickPeek($i)] ?? null;
+            $this->loggingService->log($this->quickPeek($i), LogLevel::Error);
             if ($controlKey === null) {
                 continue;
             }
@@ -53,6 +57,9 @@ class ComponentTokenizer extends AbstractTokenizer
 
     private function captureControlSequence(string $sequence): void
     {
+        if ($sequence === AssetLoadToken::class) {
+            $this->loggingService->log("asset", LogLevel::Error);
+        }
         while ($this->consume() !== AbstractControlSequenceToken::CONTROL_END) {
             if ($this->isEof()) {
                 throw new \Exception("Reached end of file while parsing {$sequence}");

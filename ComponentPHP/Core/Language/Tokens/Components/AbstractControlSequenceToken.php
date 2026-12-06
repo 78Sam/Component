@@ -11,5 +11,5 @@ abstract readonly class AbstractControlSequenceToken extends AbstractToken
     public const string CONTROL_START = '!@(';
     public const string CONTROL_END = ')';
 
-    abstract static function getIdentifier(): string;
+    abstract public static function getIdentifier(): string;
 }
