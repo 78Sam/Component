@@ -24,6 +24,15 @@ final class TestRunner
         }
     }
 
+    public function runTestFolder(string $folder): void
+    {
+        /** @var list<\ReflectionClass<AbstractTest>> $testClasses */
+        $testClasses = $this->classFinder->byExtension(PathService::fromProjectDirectory("Tests/{$folder}"), AbstractTest::class);
+        foreach ($testClasses as $testClass) {
+            $this->runSpecificTestClass($testClass);
+        }
+    }
+
     public function runTestClass(string $class): void
     {
         $this->runSpecificTestClass(new \ReflectionClass($class));

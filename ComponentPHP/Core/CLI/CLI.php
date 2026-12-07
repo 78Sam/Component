@@ -9,6 +9,7 @@ use Core\DependencyInjection\Container;
 use Core\Internals\Templates\SchematicTemplate;
 use Core\Logging\Enums\LogLevel;
 use Core\Logging\Services\LoggingService;
+use Core\Tests\TestRunner;
 use Core\Utility\Paths\Models\Path;
 use Core\Utility\Paths\Services\PathService;
 use Core\Utility\Services\FormattingService;
@@ -37,8 +38,9 @@ class CLI
         match ($command) {
             'server' => $this->server(),
             'franken' => $this->franken(),
-            'generate' => $this->gen(),
+            'generate' => $this->generate(),
             'test' => $this->test(),
+            'sam' => $this->sam(),
             default => throw new \Exception("No such command '{$command}'"),
         };
     }
@@ -56,7 +58,7 @@ class CLI
         exec('docker compose up');
     }
 
-    private function gen(): void
+    private function generate(): void
     {
         $this->loggingService->log('Generating schematics');
 
@@ -125,59 +127,13 @@ class CLI
         }
     }
 
-    // TODO: This function needs reviewed and chunked up a bit
-    private function generate(): void
+    private function test(): void
     {
-        $this->loggingService->log('Generating schematics');
-
-        $container = Container::getInstance();
-
-        $componentsFolderPath = new Path('App/Components');
-        $directoryIterator = new \RecursiveIteratorIterator(
-            new \RecursiveDirectoryIterator($componentsFolderPath->getPath(), \RecursiveDirectoryIterator::SKIP_DOTS),
-        );
-
-        $componentService = $container->get(ComponentService::class);
-        $schematicTemplate = $container->get(SchematicTemplate::class);
-
-        /** @var \SplFileInfo $file */
-        foreach ($directoryIterator as $file) {
-            $componentFilePath = new Path($file->getPathname(), true);
-
-            $this->loggingService->log("Reading component file '{$componentFilePath->getPath()}'");
-
-            $loadedComponents = $componentService->loadFile($componentFilePath);
-            if ($loadedComponents === []) {
-                continue;
-            }
-
-            foreach (array_keys($loadedComponents) as $componentName) {
-                $this->loggingService->log("Found component '{$componentName}'");
-            }
-
-            $relativeSchematicPath = str_replace(
-                'App/Components',
-                'App/Generated',
-                PathService::makeRelative($componentFilePath->getPath()),
-            );
-            $filename = FormattingService::underscoreToPascalCase($componentFilePath->getFilename()) . 'Schematic';
-            $fullSchematicsPath = dirname(PathService::fromProjectDirectory($relativeSchematicPath)) . "/{$filename}.php";
-
-            $schematic = $schematicTemplate->getSchematic(
-                $loadedComponents,
-                $componentFilePath,
-                new Path($fullSchematicsPath, true),
-            );
-
-            if (!is_dir(dirname($fullSchematicsPath)) && !file_exists(dirname($fullSchematicsPath))) {
-                mkdir(dirname($fullSchematicsPath), recursive: true);
-            }
-
-            file_put_contents($fullSchematicsPath, $schematic->render());
-        }
+        $testRunner = Container::getInstance()->get(TestRunner::class);
+        $testRunner->runTestFolder('Core/Components');
     }
 
-    private function test(): void
+    private function sam(): void
     {
         foreach (LogLevel::cases() as $level) {
             $this->loggingService->log('A message from the logging service', $level);

@@ -6,7 +6,7 @@ namespace Core\Internals\Templates;
 
 use Core\Components\Models\Components\ComponentInterface;
 use Core\Components\Templates\AbstractTemplate;
-use Core\Internals\Generated\Schematics\SchematicSchematic;
+use Core\Internals\Generated\SchematicSchematic;
 use Core\Utility\Paths\Models\Path;
 use Core\Utility\Paths\Services\PathService;
 use Core\Utility\Services\FormattingService;

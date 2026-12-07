@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Generated\TestSchematic;
 use Core\Components\Services\ComponentService;
 use Core\Components\Templates\SimpleTemplate;
 use Core\DependencyInjection\Container;
@@ -16,21 +17,7 @@ require_once dirname(__DIR__) . '/vendor/autoload.php';
 $container = Container::getInstance();
 $simpleTemplate = $container->get(SimpleTemplate::class);
 
-$path = new Path('test.html');
+$path = new Path('App/Components/test.html');
 $simpleTemplate->loadFile($path);
-
-$rowValues = [
-    'sam',
-    'uma',
-];
-$rows = [];
-foreach ($rowValues as $value) {
-    $rows[] = $simpleTemplate->get('row', $path)->fill('value', $value);
-}
-
-$testComponent = $simpleTemplate->get('test', $path)->fill('rows', $simpleTemplate->collect($rows, "\n\t"))->fill(
-    'otherValue',
-    'lol',
-);
-
-file_put_contents('out.html', $testComponent->render());
+$comp = $simpleTemplate->get(TestSchematic::_TEST, TestSchematic::getPath());
+file_put_contents('test.html', $comp->fill('variable', 'sam')->render());

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Core\Internals\Generated\Schematics;
+namespace Core\Internals\Generated;
 
 use Core\Components\Models\Schematics\AbstractSchematic;
 

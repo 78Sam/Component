@@ -53,8 +53,10 @@ abstract class AbstractTokenizer
                         break;
                     }
                 }
-
-                $this->consume();
+                else
+                {
+                    $this->consume();
+                }
             }
         };
 

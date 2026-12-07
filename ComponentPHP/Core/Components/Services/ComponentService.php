@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace Core\Components\Services;
 
 use Core\Components\Exceptions\MissingFileException;
+use Core\Components\Models\Assets\AssetRegistry;
 use Core\Components\Models\Components\Component;
 use Core\Components\Models\Components\ComponentInterface;
 use Core\Components\Models\Sockets\SocketMap;
 use Core\Language\Nodes\BranchNodeInterface;
+use Core\Language\Nodes\Components\AssetDumpNode;
 use Core\Language\Nodes\Components\AssetLoadNode;
 use Core\Language\Nodes\Components\ComponentNode;
 use Core\Language\Nodes\Components\VariableNode;
@@ -25,6 +27,7 @@ class ComponentService
         private readonly ComponentTokenizer $componentTokenizer,
         private readonly ComponentParser $componentParser,
         private readonly LoggingService $loggingService,
+        private readonly AssetRegistry $assetRegistry,
     ) {}
 
     // TODO: Should we make all paths actually be an instance of PathService so we never have to double check
@@ -64,7 +67,26 @@ class ComponentService
 
                 if ($leafNode instanceof AssetLoadNode) {
                     $this->loggingService->log("Found asset load node '{$leafNode->getValue()}'");
+
+                    // $path = new Path($leafNode->getValue());
+                    // $this->assetRegistry->set($path->getPath(), $path);
+                    $this->assetRegistry->set($leafNode->getValue(), $leafNode->getValue());
                     
+                    continue;
+                }
+
+                if ($leafNode instanceof AssetDumpNode) {
+                    $this->loggingService->log("Found asset dump node");
+                    $assets = array_keys($this->assetRegistry->getAll()); // TODO: Relative path without Public/
+                    $socketMap->add(SocketMap::PLACEHOLDER_KEY, function() use ($assets) {
+                        $assets = array_keys($this->assetRegistry->getAll());
+                        $this->assetRegistry->clear();
+
+                        return implode("\n", array_map(static function(string $asset): string {
+                            return "<link rel='stylesheet' href='$asset'>";
+                        }, $assets));
+                    });
+
                     continue;
                 }
 

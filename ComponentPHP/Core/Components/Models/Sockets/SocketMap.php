@@ -10,7 +10,7 @@ class SocketMap
 {
     public const string PLACEHOLDER_KEY = '_block';
 
-    /** @var array<string, string|ComponentInterface> */
+    /** @var array<string, string|ComponentInterface|callable> */
     private array $sockets = [];
 
     /** @var array<string, list<string>> */
@@ -26,7 +26,7 @@ class SocketMap
         return array_keys($this->variableMap);
     }
 
-    public function add(string $variableName, string|ComponentInterface $value): self
+    public function add(string $variableName, string|ComponentInterface|callable $value): self
     {
         if (!array_key_exists($variableName, $this->variableMap)) {
             $this->variableMap[$variableName] = [];
@@ -54,7 +54,7 @@ class SocketMap
 
     public function render(): string
     {
-        return implode('', $this->sockets);
+        return implode('', array_map(static fn($value): string|ComponentInterface => $value instanceof \Closure ? $value() : $value, $this->sockets));
     }
 
     private function makeUnique(string $value): string

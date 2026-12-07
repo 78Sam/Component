@@ -49,4 +49,17 @@ abstract class AbstractRegistry
 
         return $this;
     }
+
+    /**
+     * @return array<string, T>
+     */
+    public function getAll(): mixed
+    {
+        return $this->items;
+    }
+
+    public function clear(): void
+    {
+        $this->items = [];
+    }
 }

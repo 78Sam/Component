@@ -9,6 +9,7 @@ use Core\Language\Exceptions\ParseException;
 use Core\Language\Exceptions\UnclosedTokenException;
 use Core\Language\Nodes\AbstractNode;
 use Core\Language\Nodes\BranchNodeInterface;
+use Core\Language\Nodes\Components\AssetDumpNode;
 use Core\Language\Nodes\Components\AssetLoadNode;
 use Core\Language\Nodes\Components\ComponentNode;
 use Core\Language\Nodes\Components\RootNode;
@@ -16,6 +17,7 @@ use Core\Language\Nodes\Components\VariableNode;
 use Core\Language\Nodes\StringValueNode;
 use Core\Language\Parsers\AbstractParser;
 use Core\Language\Tokens\AbstractToken;
+use Core\Language\Tokens\Components\AssetDumpToken;
 use Core\Language\Tokens\Components\AssetLoadToken;
 use Core\Language\Tokens\Components\BodyToken;
 use Core\Language\Tokens\Components\ComponentEndToken;
@@ -52,6 +54,7 @@ class ComponentParser extends AbstractParser
             ComponentStartToken::class => $this->parseComponent($generator, $parent, $token),
             VariableToken::class => $this->parseVariable($generator, $parent, $token),
             AssetLoadToken::class => $this->parseAssetLoad($generator, $parent, $token),
+            AssetDumpToken::class => $this->parseAssetDump($generator, $parent, $token),
             default => throw new ParseException($tokenClass),
         };
     }
@@ -93,6 +96,14 @@ class ComponentParser extends AbstractParser
         AssetLoadToken $token,
     ): AssetLoadNode {
         return new AssetLoadNode($parent, $token->getPath());
+    }
+
+    private function parseAssetDump(
+        \Generator $_generator,
+        BranchNodeInterface $parent,
+        AssetDumpToken $token,
+    ): AssetDumpNode {
+        return new AssetDumpNode($parent, '');
     }
 
     /**

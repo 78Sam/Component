@@ -7,7 +7,7 @@ namespace Core\Internals\Templates;
 use Core\Components\Models\Components\ComponentInterface;
 use Core\Components\Templates\AbstractTemplate;
 use Core\Debug\Models\Backtrace;
-use Core\Internals\Generated\Schematics\DumpSchematic;
+use Core\Internals\Generated\DumpSchematic;
 
 class DebugTemplate extends AbstractTemplate
 {
