@@ -1,4 +1,4 @@
-#:schema https://mago.carthage.software/1.62.0/schema.json
+#:schema https://mago.carthage.software/1.66.2/schema.json
 # Welcome to Mago!
 # For full documentation, see https://mago.carthage.software/1.62.0/en/tools/overview/
 version = "1"
@@ -8,7 +8,7 @@ php-version = "8.5.0"
 workspace = "."
 paths = ["ComponentPHP/Core", "ComponentPHP/Tests", "ComponentPHP/Public"]
 includes = ["ComponentPHP/vendor"]
-excludes = []
+excludes = ["ComponentPHP/Core/Internals/Components"]
 
 [source.glob]
 literal-separator = true
