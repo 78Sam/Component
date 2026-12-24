@@ -54,7 +54,15 @@ class SocketMap
 
     public function render(): string
     {
-        return implode('', array_map(static fn($value): string|ComponentInterface => $value instanceof \Closure ? $value() : $value, $this->sockets));
+        return implode(
+            '',
+            array_map(
+                static function(string|ComponentInterface|callable $value): string|ComponentInterface {
+                    return $value instanceof \Closure ? $value() : $value;
+                },
+                $this->sockets,
+            ),
+        );
     }
 
     private function makeUnique(string $value): string

@@ -54,6 +54,7 @@ abstract readonly class AbstractComponent implements ComponentInterface
         return $this;
     }
 
+    #[\Override]
     public function fillModel(object $model): self
     {
         foreach ($this->socketMap->getVariables() as $variable) {

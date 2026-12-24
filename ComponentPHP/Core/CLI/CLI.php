@@ -13,6 +13,7 @@ use Core\Tests\TestRunner;
 use Core\Utility\Paths\Models\Path;
 use Core\Utility\Paths\Services\PathService;
 use Core\Utility\Services\FormattingService;
+use Core\Utility\Validators\Implementations\SimpleParser;
 
 class CLI
 {
@@ -34,7 +35,10 @@ class CLI
             return;
         }
 
-        $command = strtolower($this->argv[1]);
+        $argvParser = new SimpleParser($this->argv);
+        $command = $argvParser->validate(0, $argvParser->validateString(...));
+
+        $command = strtolower($command);
         match ($command) {
             'server' => $this->server(),
             'franken' => $this->franken(),
@@ -83,7 +87,7 @@ class CLI
         $componentService = $container->get(ComponentService::class);
         $schematicTemplate = $container->get(SchematicTemplate::class);
 
-        /** @var \SplFileInfo $file */
+        /** @var \SplFileInfo $componentFile */
         foreach ($componentsFolderDirectoryIterator as $componentFile) {
             $componentFilePath = Path::fromSplFileInfo($componentFile);
 

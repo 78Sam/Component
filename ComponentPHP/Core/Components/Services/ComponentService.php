@@ -30,7 +30,6 @@ class ComponentService
         private readonly AssetRegistry $assetRegistry,
     ) {}
 
-    // TODO: Should we make all paths actually be an instance of PathService so we never have to double check
     /**
      * @return array<string, ComponentInterface>
      */
@@ -71,20 +70,23 @@ class ComponentService
                     // $path = new Path($leafNode->getValue());
                     // $this->assetRegistry->set($path->getPath(), $path);
                     $this->assetRegistry->set($leafNode->getValue(), $leafNode->getValue());
-                    
+
                     continue;
                 }
 
                 if ($leafNode instanceof AssetDumpNode) {
-                    $this->loggingService->log("Found asset dump node");
                     $assets = array_keys($this->assetRegistry->getAll()); // TODO: Relative path without Public/
-                    $socketMap->add(SocketMap::PLACEHOLDER_KEY, function() use ($assets) {
+                    $socketMap->add(SocketMap::PLACEHOLDER_KEY, function() use ($assets): string {
                         $assets = array_keys($this->assetRegistry->getAll());
                         $this->assetRegistry->clear();
 
-                        return implode("\n", array_map(static function(string $asset): string {
-                            return "<link rel='stylesheet' href='$asset'>";
-                        }, $assets));
+                        return implode(
+                            "\n",
+                            array_map(
+                                static fn(string $asset): string => "<link rel='stylesheet' href='$asset'>",
+                                $assets
+                            ),
+                        );
                     });
 
                     continue;
@@ -92,6 +94,7 @@ class ComponentService
 
                 $socketMap->add(SocketMap::PLACEHOLDER_KEY, $leafNode->getValue());
             }
+
             $components[$componentNode->name] = new Component($componentNode->name, $socketMap);
         }
 
@@ -114,5 +117,32 @@ class ComponentService
         }
 
         return $nodes;
+    }
+
+    /**
+     * @param list<LeafNodeInterface> $leafNodes
+     */
+    private function buildSocketMap(array $leafNodes): SocketMap // TODO: WIP
+    {
+        $socketMap = new SocketMap();
+
+        foreach ($leafNodes as $leafNode) {
+
+            if ($leafNode instanceof VariableNode) {
+                $socketMap->add($leafNode->getValue(), '');
+
+                continue;
+            }
+
+            if ($leafNode instanceof AssetLoadNode) {
+                $this->assetRegistry->set($leafNode->getValue(), $leafNode->getValue());
+
+                continue;
+            }
+
+            if ($leafNode instanceof AssetDumpNode) {
+                
+            }
+        }
     }
 }

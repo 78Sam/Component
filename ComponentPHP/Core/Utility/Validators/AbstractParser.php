@@ -9,7 +9,7 @@ use Core\Utility\Validators\Exceptions\ParseException;
 abstract class AbstractParser
 {
     /**
-     * @param array<string, mixed> $input
+     * @param array<string|int, mixed> $input
      */
     public function __construct(
         public array $input,
@@ -24,7 +24,7 @@ abstract class AbstractParser
      *
      * @return T
      */
-    public function validate(string $key, callable $validator)
+    public function validate(string|int $key, callable $validator)
     {
         if (!array_key_exists($key, $this->input)) {
             throw new ParseException("Key '{$key}' doesn't exist");
@@ -47,7 +47,7 @@ abstract class AbstractParser
      *
      * @return T|D
      */
-    public function validateWithDefault(string $key, callable $validator, mixed $default = null)
+    public function validateWithDefault(string|int $key, callable $validator, mixed $default = null)
     {
         if (!array_key_exists($key, $this->input)) {
             return $default;
