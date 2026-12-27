@@ -45,13 +45,16 @@ class Router extends AbstractRouter
             return $middlewareResponse;
         }
 
-        $dynamicParameters = $this->buildDynamicRequest($siteMapEntry, $request);
+        $parameters = [];
+        if ($siteMapEntry->isDynamic()) {
+            $parameters = $this->buildDynamicRequestParameters($siteMapEntry, $request);
+        }
 
         // Add the request if its needed
 
         foreach ($siteMapEntry->method->getParameters() as $parameter) {
             if (array_first(ReflectionService::getTypes($parameter)) === Request::class) {
-                $dynamicParameters[$parameter->name] = $request;
+                $parameters[$parameter->name] = $request;
 
                 break;
             }
@@ -59,7 +62,7 @@ class Router extends AbstractRouter
 
         $container = Container::getInstance();
 
-        $methodParameters = $container->buildMethodParameters($siteMapEntry->method, $dynamicParameters);
+        $methodParameters = $container->buildMethodParameters($siteMapEntry->method, $parameters);
 
         $response = $siteMapEntry->method->invoke(
             $container->get($siteMapEntry->controller->name),

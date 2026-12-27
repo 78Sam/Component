@@ -2,6 +2,12 @@
 
 declare(strict_types=1);
 
-$x = ['a'];
+function returnNada(): void
+{
 
-var_dump(array_slice($x, 0, -1));
+}
+
+$x = fn() => returnNada();
+
+$y = $x();
+var_dump(gettype($y));

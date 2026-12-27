@@ -17,7 +17,7 @@ use Core\Logging\Enums\LogLevel;
 
 class ComponentTokenizer extends AbstractTokenizer
 {
-    /** @var array<string, \Closure> */
+    /** @var array<string, \Closure(): void> */
     private array $controlKeys;
     private int $longestKey;
 
@@ -25,18 +25,21 @@ class ComponentTokenizer extends AbstractTokenizer
     protected function setup(): void
     {
         $this->controlKeys = [
-            ComponentStartToken::getIdentifier() => fn() => $this->captureControlSequence(ComponentStartToken::class),
-            ComponentEndToken::getIdentifier() => fn() => $this->captureControlSequence(ComponentEndToken::class),
-            VariableToken::getIdentifier() => fn() => $this->captureControlSequence(VariableToken::class),
-            AssetLoadStartToken::getIdentifier() => fn() => $this->captureControlSequence(AssetLoadStartToken::class),
-            AssetLoadEndToken::getIdentifier() => fn() => $this->captureControlSequence(AssetLoadEndToken::class),
-            AssetDumpToken::getIdentifier() => fn() => $this->captureControlSequence(AssetDumpToken::class),
+            ComponentStartToken::getIdentifier() => function(): void {$this->captureControlSequence(ComponentStartToken::class);},
+            ComponentEndToken::getIdentifier() => function(): void {$this->captureControlSequence(ComponentEndToken::class);},
+            VariableToken::getIdentifier() => function(): void {$this->captureControlSequence(VariableToken::class);},
+            AssetLoadStartToken::getIdentifier() => function(): void {$this->captureControlSequence(AssetLoadStartToken::class);},
+            AssetLoadEndToken::getIdentifier() => function(): void {$this->captureControlSequence(AssetLoadEndToken::class);},
+            AssetDumpToken::getIdentifier() => function(): void {$this->captureControlSequence(AssetDumpToken::class);},
         ];
-        $this->longestKey = max(array_map(fn(string $key): int => strlen($key), array_keys($this->controlKeys)));
+        $this->longestKey = max(array_map(static fn(string $key): int => strlen($key), array_keys($this->controlKeys)));
     }
 
+    /**
+     * @return \Closure(): void|null
+     */
     #[\Override]
-    protected function handle(string $char)
+    protected function handle(string $char): ?\Closure
     {
         if ($char !== '!') {
             return null;
@@ -56,6 +59,7 @@ class ComponentTokenizer extends AbstractTokenizer
             return $controlKey;
         }
 
+        // @mago-expect analysis:possibly-invalid-argument (Longest key will be > 0)
         $this->loggingService->log(
             "Something looked like a control sequence: '{$this->quickPeek($this->longestKey)}'",
             LogLevel::Warning,
@@ -82,6 +86,9 @@ class ComponentTokenizer extends AbstractTokenizer
         $this->captureBlock($sequence);
     }
 
+    /**
+     * @param positive-int $steps
+     */
     private function quickPeek(int $steps): string
     {
         return implode('', $this->peek($steps));

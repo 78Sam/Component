@@ -42,7 +42,7 @@ class SessionService
     public static function sessionPop(string $key): ?string
     {
         if (session_status() !== PHP_SESSION_ACTIVE) {
-            throw new \Exception('Cannot pop from an inactive sesison');
+            throw new \Exception('Cannot pop from an inactive session');
         }
 
         if (array_key_exists($key, $_SESSION)) {

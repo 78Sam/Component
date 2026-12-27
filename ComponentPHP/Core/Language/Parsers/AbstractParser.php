@@ -19,6 +19,7 @@ abstract class AbstractParser implements ParserInterface
     /**
      * @param list<AbstractToken> $tokens
      */
+    #[\Override]
     public function parse(array $tokens): RootNode
     {
         $performanceReport = DebugMetrics::benchmark(fn() => $this->runParse($tokens));

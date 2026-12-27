@@ -27,6 +27,7 @@ use Core\Language\Tokens\Components\ComponentEndToken;
 use Core\Language\Tokens\Components\ComponentStartToken;
 use Core\Language\Tokens\Components\VariableToken;
 
+// @mago-expect lint:sensitive-parameter,kan-defect
 class ComponentParser extends AbstractParser
 {
     // TODO(Sam): The generator is cool but a simple integer might be better

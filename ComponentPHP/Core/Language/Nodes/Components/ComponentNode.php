@@ -18,6 +18,7 @@ class ComponentNode extends AbstractBranchNode
     #[\Override]
     public function getParent(): RootNode
     {
+        /** @var RootNode */
         return $this->parent;
     }
 }

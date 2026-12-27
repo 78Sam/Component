@@ -8,6 +8,7 @@ use Core\Routing\Enums\RequestMethods;
 
 readonly class HTMXRequest extends AbstractRequest
 {
+    // @mago-expect lint:excessive-parameter-list
     public function __construct(
         string $host,
         string $scheme,

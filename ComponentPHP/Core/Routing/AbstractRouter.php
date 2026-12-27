@@ -18,6 +18,7 @@ use Core\Routing\Models\Responses\Response;
 use Core\Utility\Paths\Services\PathService;
 use Core\Utility\Services\ClassFinderService;
 
+// @mago-expect lint:cyclomatic-complexity,kan-defect
 abstract class AbstractRouter implements RouterInterface
 {
     protected readonly SiteMap $siteMap;
@@ -61,7 +62,7 @@ abstract class AbstractRouter implements RouterInterface
     /**
      * @return array<string, mixed>
      */
-    protected function buildDynamicRequest(SiteMapEntry $siteMapEntry, AbstractRequest $request): array
+    protected function buildDynamicRequestParameters(SiteMapEntry $siteMapEntry, AbstractRequest $request): array
     {
         if (!$siteMapEntry->isDynamic()) {
             return [];
@@ -80,7 +81,17 @@ abstract class AbstractRouter implements RouterInterface
                 continue;
             }
 
-            $dynamicParameters[$segment->variable] = $explodedRoute[$index];
+            $segmentVariable = $segment->variable;
+            if ($segmentVariable === null) { // Really just for Mago
+                throw new \LogicException("Segment variable cannot be null for a dynamic route");
+            }
+
+            $explodedRouteSegment = $explodedRoute[$index] ?? null;
+            if ($explodedRouteSegment === null) { // Really just for Mago
+                throw new \LogicException("Exploded route and site map entries should be same length");
+            }
+
+            $dynamicParameters[$segmentVariable] = $explodedRouteSegment;
         }
 
         return $dynamicParameters;

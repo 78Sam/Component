@@ -18,7 +18,7 @@ final readonly class VariableToken extends AbstractControlSequenceToken
     {
         $patternGroupName = static::getPatternGroupName();
 
-        return "/^!@\(\$(?<{$patternGroupName}>\w+)\)$/";
+        return "/^!@\(\\$(?<{$patternGroupName}>\w+)\)$/";
     }
 
     #[\Override]
@@ -31,7 +31,7 @@ final readonly class VariableToken extends AbstractControlSequenceToken
     {
         $matches = [];
         if (preg_match($this->getPattern(), $this->body, $matches) !== 1) {
-            throw new \LogicException('Pattern must match');
+            throw new \LogicException("Pattern must match. Body is '{$this->body}', patt is '{$this->getPattern()}'");
         }
 
         if (!array_key_exists($this->getPatternGroupName(), $matches)) {

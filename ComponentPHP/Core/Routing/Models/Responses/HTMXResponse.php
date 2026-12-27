@@ -9,6 +9,7 @@ use Core\Routing\Enums\ResponseCode;
 
 final readonly class HTMXResponse extends Response
 {
+    // @mago-expect lint:excessive-parameter-list
     public function __construct(
         string|ComponentInterface $content,
         ResponseCode $responseCode = ResponseCode::Ok,
@@ -38,7 +39,7 @@ final readonly class HTMXResponse extends Response
      */
     public function getHTMXHeaders(): array
     {
-        $htmxHeaders = array_filter(
+        return array_filter(
             [
                 'HX-Location' => $this->hxLocation,
                 'HX-Push-Url' => $this->hxPushUrl,
@@ -54,7 +55,5 @@ final readonly class HTMXResponse extends Response
             ],
             fn(?string $value): bool => $value !== null,
         );
-
-        return $htmxHeaders;
     }
 }

@@ -16,6 +16,7 @@ abstract class AbstractLeafNode extends AbstractNode implements LeafNodeInterfac
     #[\Override]
     public function getParent(): BranchNodeInterface
     {
+        /** @var BranchNodeInterface */
         return $this->parent;
     }
 

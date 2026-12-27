@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Core\Reflection;
 
 use Core\DependencyInjection\Services\ReflectionService;
-use Core\Routing\Attributes\Route;
 use Core\Tests\AbstractTest;
 use Core\Tests\Attributes\Test;
 use Tests\Core\Reflection\Include\TestClass;

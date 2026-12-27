@@ -85,6 +85,8 @@ class Kernel
         SessionService::closeSession();
 
         if ($exception !== null) {
+            $this->loggingService->log("Fatal error", LogLevel::Error);
+
             throw $exception;
         }
     }

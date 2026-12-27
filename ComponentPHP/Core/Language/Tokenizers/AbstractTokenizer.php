@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Core\Language\Tokenizers;
 
 use Core\Debug\DebugMetrics;
-use Core\Debug\Models\PerformanceSlice;
 use Core\Language\Tokens\AbstractToken;
 use Core\Language\Tokens\Components\BodyToken;
 use Core\Logging\Enums\LogLevel;
@@ -29,7 +28,7 @@ abstract class AbstractTokenizer
 
     abstract protected function setup(): void;
 
-    abstract protected function handle(string $char);
+    abstract protected function handle(string $char): ?\Closure;
 
     /**
      * @return list<AbstractToken>
@@ -44,7 +43,12 @@ abstract class AbstractTokenizer
 
         $run = function () {
             while (!$this->isEof()) {
-                $handler = $this->handle($this->peek(1)[0]);
+                $nextChar = $this->peek(1)[0];
+                if ($nextChar === null) {
+                    throw new \LogicException("Null next char should have been caught by EOF check");
+                }
+
+                $handler = $this->handle($nextChar);
                 if ($handler) {
                     $this->captureBlock(BodyToken::class);
                     $handler();
@@ -52,9 +56,11 @@ abstract class AbstractTokenizer
                     if ($this->isEof()) {
                         break;
                     }
-                } else {
-                    $this->consume();
+
+                    continue;
                 }
+
+                $this->consume();
             }
         };
 
@@ -76,7 +82,9 @@ abstract class AbstractTokenizer
     }
 
     /**
-     * @return list<?string>
+     * @param positive-int $steps
+     *
+     * @return non-empty-list<?string>
      */
     protected function peek(int $steps): array
     {

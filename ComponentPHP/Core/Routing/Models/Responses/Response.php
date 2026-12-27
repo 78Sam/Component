@@ -7,6 +7,7 @@ namespace Core\Routing\Models\Responses;
 use Core\Components\Models\Components\ComponentInterface;
 use Core\Routing\Enums\ResponseCode;
 
+// TODO(Sam): These responses should have an interface or abstract class
 readonly class Response
 {
     /**
