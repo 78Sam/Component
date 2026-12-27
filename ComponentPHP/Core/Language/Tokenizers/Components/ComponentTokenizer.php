@@ -25,12 +25,24 @@ class ComponentTokenizer extends AbstractTokenizer
     protected function setup(): void
     {
         $this->controlKeys = [
-            ComponentStartToken::getIdentifier() => function(): void {$this->captureControlSequence(ComponentStartToken::class);},
-            ComponentEndToken::getIdentifier() => function(): void {$this->captureControlSequence(ComponentEndToken::class);},
-            VariableToken::getIdentifier() => function(): void {$this->captureControlSequence(VariableToken::class);},
-            AssetLoadStartToken::getIdentifier() => function(): void {$this->captureControlSequence(AssetLoadStartToken::class);},
-            AssetLoadEndToken::getIdentifier() => function(): void {$this->captureControlSequence(AssetLoadEndToken::class);},
-            AssetDumpToken::getIdentifier() => function(): void {$this->captureControlSequence(AssetDumpToken::class);},
+            ComponentStartToken::getIdentifier() => function (): void {
+                $this->captureControlSequence(ComponentStartToken::class);
+            },
+            ComponentEndToken::getIdentifier() => function (): void {
+                $this->captureControlSequence(ComponentEndToken::class);
+            },
+            VariableToken::getIdentifier() => function (): void {
+                $this->captureControlSequence(VariableToken::class);
+            },
+            AssetLoadStartToken::getIdentifier() => function (): void {
+                $this->captureControlSequence(AssetLoadStartToken::class);
+            },
+            AssetLoadEndToken::getIdentifier() => function (): void {
+                $this->captureControlSequence(AssetLoadEndToken::class);
+            },
+            AssetDumpToken::getIdentifier() => function (): void {
+                $this->captureControlSequence(AssetDumpToken::class);
+            },
         ];
         $this->longestKey = max(array_map(static fn(string $key): int => strlen($key), array_keys($this->controlKeys)));
     }

@@ -45,7 +45,7 @@ abstract class AbstractTokenizer
             while (!$this->isEof()) {
                 $nextChar = $this->peek(1)[0];
                 if ($nextChar === null) {
-                    throw new \LogicException("Null next char should have been caught by EOF check");
+                    throw new \LogicException('Null next char should have been caught by EOF check');
                 }
 
                 $handler = $this->handle($nextChar);

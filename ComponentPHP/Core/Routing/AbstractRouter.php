@@ -83,12 +83,12 @@ abstract class AbstractRouter implements RouterInterface
 
             $segmentVariable = $segment->variable;
             if ($segmentVariable === null) { // Really just for Mago
-                throw new \LogicException("Segment variable cannot be null for a dynamic route");
+                throw new \LogicException('Segment variable cannot be null for a dynamic route');
             }
 
             $explodedRouteSegment = $explodedRoute[$index] ?? null;
             if ($explodedRouteSegment === null) { // Really just for Mago
-                throw new \LogicException("Exploded route and site map entries should be same length");
+                throw new \LogicException('Exploded route and site map entries should be same length');
             }
 
             $dynamicParameters[$segmentVariable] = $explodedRouteSegment;
