@@ -11,11 +11,7 @@ interface ComponentInterface
     /**
      * @param list<string> $assetDumpVariables
      */
-    public function __construct(
-        string $name,
-        SocketMap $socketMap,
-        array $assetDumpVariables = [],
-    );
+    public function __construct(string $name, SocketMap $socketMap, array $assetDumpVariables = []);
 
     public function __toString(): string;
 

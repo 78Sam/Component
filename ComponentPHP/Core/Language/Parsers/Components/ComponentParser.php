@@ -29,7 +29,7 @@ use Core\Language\Tokens\Components\VariableToken;
 
 class ComponentParser extends AbstractParser
 {
-    // TODO: The generator is cool but a simple integer might be better
+    // TODO(Sam): The generator is cool but a simple integer might be better
 
     #[\Override]
     protected function runParse(array $tokens): RootNode

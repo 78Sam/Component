@@ -66,7 +66,7 @@ abstract readonly class AbstractComponent implements ComponentInterface
             // @mago-ignore analysis:mixed-assignment
             $value = ReflectionService::retrieveValue($variable, $model);
             if ($value instanceof UndefinedValue) {
-                // TODO: This should at least log a warning
+                // TODO(Sam): This should at least log a warning
                 continue;
             }
 

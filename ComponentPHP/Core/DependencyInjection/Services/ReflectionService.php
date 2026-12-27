@@ -7,7 +7,7 @@ namespace Core\DependencyInjection\Services;
 use Core\DependencyInjection\Models\MethodAttribute;
 use Core\DependencyInjection\Sentinels\UndefinedValue;
 
-// TODO: We have no closure support
+// TODO(Sam): We have no closure support
 class ReflectionService
 {
     public const string NATIVE_TYPE_ARRAY = 'array';
@@ -77,7 +77,6 @@ class ReflectionService
             /** @var non-empty-list<\ReflectionIntersectionType>|non-empty-list<\ReflectionNamedType> */
             $unionTypes = $type->getTypes();
             foreach ($unionTypes as $innerType) {
-
                 // TODO(Sam): Support intersection types
                 if ($innerType instanceof \ReflectionIntersectionType) {
                     return [self::NATIVE_TYPE_MIXED];
@@ -222,7 +221,7 @@ class ReflectionService
 
     /**
      * Get a class's value from either its get method or public property
-     * 
+     *
      * @return mixed|UndefinedValue Mixed for a value, UndefinedValue if the property has no access available
      */
     public static function retrieveValue(string $propertyName, object $class): mixed
@@ -232,7 +231,9 @@ class ReflectionService
             return new UndefinedValue();
         }
 
-        return $accessMethod instanceof \ReflectionMethod ? $accessMethod->invoke($class) : $accessMethod->getValue($class);
+        return $accessMethod instanceof \ReflectionMethod
+            ? $accessMethod->invoke($class)
+            : $accessMethod->getValue($class);
     }
 
     public static function castString(mixed $value): ?string
@@ -253,7 +254,7 @@ class ReflectionService
             return $value ? 'true' : 'false';
         }
 
-        if (in_array($type, [self::NATIVE_TYPE_FLOAT, self::NATIVE_TYPE_INT, self::NATIVE_TYPE_NULL])) {
+        if (in_array($type, [self::NATIVE_TYPE_FLOAT, self::NATIVE_TYPE_INT, self::NATIVE_TYPE_NULL], true)) {
             /** @var float|int|null $value */
             return (string) $value;
         }

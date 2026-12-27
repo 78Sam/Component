@@ -32,13 +32,10 @@ class Kernel
         $this->loggingService = $this->container->get(LoggingService::class);
         $this->loggingService::setWorkerId($this->workerId);
 
-        $configFileReflectionClasses = $this->container
-            ->get(ClassFinderService::class)
-            ->byExtension(
-                PathService::fromProjectDirectory('App', 'Config'),
-                AbstractConfig::class,
-            )
-        ;
+        $configFileReflectionClasses = $this->container->get(ClassFinderService::class)->byExtension(
+            PathService::fromProjectDirectory('App', 'Config'),
+            AbstractConfig::class,
+        );
 
         foreach ($configFileReflectionClasses as $configFileReflectionClass) {
             $this->configClasses[] = $this->container->get($configFileReflectionClass->name);
@@ -55,7 +52,7 @@ class Kernel
 
         // Boot
 
-        $this->loggingService->log("Booting kernel");
+        $this->loggingService->log('Booting kernel');
         $this->routingService = $this->container->get(Router::class);
     }
 
@@ -67,13 +64,13 @@ class Kernel
         try {
             SessionService::startSession();
 
-            $this->loggingService->log("Request sent", LogLevel::Info);
+            $this->loggingService->log('Request sent', LogLevel::Info);
             $request = RequestService::buildRequestFromGlobals();
             foreach ($this->configClasses as $configFile) {
                 $configFile->preRequest($this, $request);
             }
             $response = $this->routingService->handleRequest($request);
-            $this->loggingService->log("Response received", LogLevel::Info);
+            $this->loggingService->log('Response received', LogLevel::Info);
 
             header("Content-Type: {$response->contentType}");
             foreach ($response->headers as $name => $value) {
@@ -97,7 +94,7 @@ class Kernel
         foreach ($this->configClasses as $configFile) {
             $configFile->preKernelShutdown($this);
         }
-        $this->loggingService->log("Shutting down");
+        $this->loggingService->log('Shutting down');
         $this->loggingService->writeLogs(PathService::fromProjectDirectory('Logs', 'log.log'));
     }
 }

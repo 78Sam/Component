@@ -75,7 +75,7 @@ class AuthService
             return null;
         }
 
-        $user = new User(-1, $username, $joined, $role); // TODO: Proper id
+        $user = new User(-1, $username, $joined, $role); // TODO(Sam): Proper id
         $_SESSION['user'] = serialize($user);
 
         return $user;

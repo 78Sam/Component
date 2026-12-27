@@ -9,7 +9,7 @@ use Core\DependencyInjection\Services\ReflectionService;
 
 final class Container
 {
-    // TODO: Instead of clearing everything, could we save like a schema of how to build a container for fast build each request after the first without leaking state?
+    // TODO(Sam): Instead of clearing everything, could we save like a schema of how to build a container for fast build each request after the first without leaking state?
     private static ?Container $instance = null;
 
     /** @var array<class-string, object> */
@@ -31,7 +31,7 @@ final class Container
 
     public function clearCache(): self
     {
-        // TODO: Clear state between requests (maybe implements DI cache interface to keep warm?)
+        // TODO(Sam): Clear state between requests (maybe implements DI cache interface to keep warm?)
         // I think this will use the classMap variable
 
         $this->classes = [];
@@ -54,9 +54,12 @@ final class Container
             $methodParameters[$methodParameterName] = $methodParameter;
 
             // If the parameter hasn't been supplied and its an object, try and create it with the container
-            if (!array_key_exists($methodParameterName, $parameters) && !ReflectionService::isNativeType($methodParameter)) {
+            if (
+                !array_key_exists($methodParameterName, $parameters)
+                && !ReflectionService::isNativeType($methodParameter)
+            ) {
                 /** @var class-string $classString */
-                $classString = array_first(ReflectionService::getTypes($methodParameter)); // TODO: This needs improved, if its a union what class do we take?
+                $classString = array_first(ReflectionService::getTypes($methodParameter)); // TODO(Sam): This needs improved, if its a union what class do we take?
                 $parameters[$methodParameterName] = $this->get($classString);
             }
         }

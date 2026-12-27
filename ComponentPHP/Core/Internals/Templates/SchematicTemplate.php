@@ -25,11 +25,10 @@ class SchematicTemplate extends AbstractTemplate
     {
         $constants = [];
         foreach (array_keys($components) as $componentName) {
-            $constants[] = $this
-                ->get(SchematicSchematic::_COMPONENT_CONSTANT, SchematicSchematic::getPath())
-                ->fill('constantName', FormattingService::underscoreToScreamingSnakeCase($componentName))
-                ->fill('name', $componentName)
-            ;
+            $constants[] = $this->get(SchematicSchematic::_COMPONENT_CONSTANT, SchematicSchematic::getPath())->fill(
+                'constantName',
+                FormattingService::underscoreToScreamingSnakeCase($componentName),
+            )->fill('name', $componentName);
         }
 
         return $this

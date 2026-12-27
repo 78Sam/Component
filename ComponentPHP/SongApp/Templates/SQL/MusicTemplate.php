@@ -8,7 +8,7 @@ use Core\Components\Models\Templates\AbstractTemplate;
 use Core\Components\Models\Components\SQLComponent;
 use Core\Utility\Services\DateTimeService;
 
-final class MusicTemplate extends AbstractTemplate // TODO: SQLAbstractTemplate to add default SQLComponent::class
+final class MusicTemplate extends AbstractTemplate // TODO(Sam): SQLAbstractTemplate to add default SQLComponent::class
 {
     public const string SONGS_FILE = 'App/Components/SQL/songs.sql';
 

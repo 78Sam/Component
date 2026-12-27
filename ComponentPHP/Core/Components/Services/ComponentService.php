@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Core\Components\Services;
 
-use Core\Components\Exceptions\MissingFileException;
 use Core\Components\Exceptions\FileReadException;
+use Core\Components\Exceptions\MissingFileException;
 use Core\Components\Models\Assets\AssetRegistry;
 use Core\Components\Models\Components\Component;
 use Core\Components\Models\Components\ComponentInterface;
@@ -65,7 +65,7 @@ class ComponentService
             foreach ($componentNode->getChildren() as $index => $childNode) {
                 if ($childNode instanceof AssetLoadNode) {
                     $assetDumpVariableName = SocketMap::buildAssetDumpVariableName($childNode->name);
-    
+
                     $assets = $this->assetRegistry->getWithDefault($assetDumpVariableName, []);
                     $assets[] = $this->buildComponent($childNode);
                     $this->assetRegistry->set($assetDumpVariableName, $assets);
@@ -107,7 +107,6 @@ class ComponentService
         $assetDumpVariables = [];
 
         foreach ($this->flatten($node) as $leafNode) {
-
             if ($leafNode instanceof VariableNode) {
                 $socketMap->add($leafNode->getValue(), '');
 

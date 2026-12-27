@@ -68,7 +68,7 @@ class CLI
 
         $container = Container::getInstance();
 
-        $componentsFolderPath = new Path('App/Components'); // TODO: Should this be a config value?
+        $componentsFolderPath = new Path('App/Components'); // TODO(Sam): Should this be a config value?
         $generatedSchematicsFolderPath = new Path('App/Generated');
 
         // Wipe the generated directory and rebuild it
@@ -78,10 +78,7 @@ class CLI
         PathService::createDirectoryIfNotExists($generatedSchematicsFolderPath);
 
         $componentsFolderDirectoryIterator = new \RecursiveIteratorIterator(
-            new \RecursiveDirectoryIterator(
-                $componentsFolderPath->getPath(),
-                \RecursiveDirectoryIterator::SKIP_DOTS,
-            ),
+            new \RecursiveDirectoryIterator($componentsFolderPath->getPath(), \RecursiveDirectoryIterator::SKIP_DOTS),
         );
 
         $componentService = $container->get(ComponentService::class);
@@ -101,22 +98,17 @@ class CLI
             // Get the mirror of the component file path as a generated file path
             // e.g. App/Components/HTML/Users/user_card.html -> App/Generated/HTML/Users/user_card.html
             $relativeComponentFilePath = PathService::makeRelative($componentFilePath);
-            $relativeSchematicFilePath = new Path(
-                str_replace(
-                    'App/Components',
-                    'App/Generated',
-                    $relativeComponentFilePath,
-                ),
-            );
+            $relativeSchematicFilePath = new Path(str_replace(
+                'App/Components',
+                'App/Generated',
+                $relativeComponentFilePath,
+            ));
 
             $componentFilename = $componentFilePath->getFilename(withExtension: false);
             $schematicFilename = FormattingService::underscoreToPascalCase($componentFilename) . 'Schematic.php';
 
             $fullSchematicFilePath = new Path(
-                PathService::combineSegments(
-                    $relativeSchematicFilePath->getFolder()->getPath(),
-                    $schematicFilename,
-                ),
+                PathService::combineSegments($relativeSchematicFilePath->getFolder()->getPath(), $schematicFilename),
                 true,
             );
 

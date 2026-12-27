@@ -63,19 +63,13 @@ class SocketMap
 
     public function render(): string
     {
-        return implode(
-            '',
-            array_map(
-                $this->doRender(...),
-                $this->sockets,
-            ),
-        );
+        return implode('', array_map($this->doRender(...), $this->sockets));
     }
 
     /**
      * @param string|ComponentInterface|(pure-Closure(): string) $value
      */
-    private function doRender(string|ComponentInterface|\Closure $value) : string
+    private function doRender(string|ComponentInterface|\Closure $value): string
     {
         if ($value instanceof ComponentInterface) {
             return $value->render();

@@ -8,7 +8,7 @@ use Core\Utility\Paths\Models\Path;
 
 final class PathService
 {
-    // TODO: Test suite
+    // TODO(Sam): Test suite
 
     public static function getProjectDirectory(): string
     {

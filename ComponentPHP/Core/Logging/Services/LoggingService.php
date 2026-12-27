@@ -41,7 +41,7 @@ class LoggingService
         $now = DateTimeService::stringNow(microseconds: true);
         $backtrace = DebugMetrics::getBacktrace();
 
-        $workerId = (IS_FRANKEN && self::$workerId !== null) ? self::$workerId . ' ' : '';
+        $workerId = IS_FRANKEN && self::$workerId !== null ? self::$workerId . ' ' : '';
         $codeAndDateTime = "[{$level->getShortcode()}@{$now}]";
         $fileAndMessage = '' . PathService::makeRelative($backtrace->file) . ":{$backtrace->line} > {$message}";
 
@@ -49,11 +49,9 @@ class LoggingService
 
         file_put_contents(
             'php://stderr',
-            $workerId . Console::message(
-                $codeAndDateTime,
-                background: $level->getColour(),
-                newline: false
-            ) . " {$fileAndMessage}\n",
+            $workerId
+            . Console::message($codeAndDateTime, background: $level->getColour(), newline: false)
+            . " {$fileAndMessage}\n",
         );
     }
 

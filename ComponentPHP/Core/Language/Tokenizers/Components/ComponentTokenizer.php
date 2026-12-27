@@ -56,7 +56,10 @@ class ComponentTokenizer extends AbstractTokenizer
             return $controlKey;
         }
 
-        $this->loggingService->log("Something looked like a control sequence: '{$this->quickPeek($this->longestKey)}'", LogLevel::Warning);
+        $this->loggingService->log(
+            "Something looked like a control sequence: '{$this->quickPeek($this->longestKey)}'",
+            LogLevel::Warning,
+        );
 
         return null;
     }

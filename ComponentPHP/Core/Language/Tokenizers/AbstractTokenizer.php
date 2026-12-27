@@ -52,9 +52,7 @@ abstract class AbstractTokenizer
                     if ($this->isEof()) {
                         break;
                     }
-                }
-                else
-                {
+                } else {
                     $this->consume();
                 }
             }

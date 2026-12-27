@@ -123,7 +123,7 @@ class DatabaseService
             $constructorArguments[$argument->name] = true;
         }
 
-        // TODO: Use new container method argument thing
+        // TODO(Sam): Use new container method argument thing
 
         $result = [];
         foreach ($rows as $row) {
@@ -203,7 +203,7 @@ class DatabaseService
             }
 
             $values[$variable] = $socketValue;
-            $query->fill($variable, ":{$variable}"); // TODO: ['raw' => true] doesn't stop `'` (single quotes) from being fucked, maybe other stuff too
+            $query->fill($variable, ":{$variable}"); // TODO(Sam): ['raw' => true] doesn't stop `'` (single quotes) from being fucked, maybe other stuff too
         }
 
         return $values;

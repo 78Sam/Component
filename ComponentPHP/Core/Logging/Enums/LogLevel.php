@@ -17,7 +17,7 @@ enum LogLevel: string
 
     public function getColour(): string
     {
-        return match($this) {
+        return match ($this) {
             self::Performance => Console::BG_COLOUR_WHITE,
             self::Debug => Console::BG_COLOUR_PURPLE,
             self::Info => Console::BG_COLOUR_BLUE,
@@ -27,8 +27,9 @@ enum LogLevel: string
         };
     }
 
-    public function getShortcode(): string {
-        return match($this) {
+    public function getShortcode(): string
+    {
+        return match ($this) {
             self::Performance => 'PER',
             self::Debug => 'DBG',
             self::Info => 'INF',

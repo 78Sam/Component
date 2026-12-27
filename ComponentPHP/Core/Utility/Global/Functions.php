@@ -19,7 +19,7 @@ if (!function_exists('dump')) {
     }
 }
 
-// TODO: Below two functions should be in their own class
+// TODO(Sam): Below two functions should be in their own class
 
 function folderPathToNamespace(Path $pathModel): ?string
 {

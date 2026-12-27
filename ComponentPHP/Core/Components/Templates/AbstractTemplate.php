@@ -111,13 +111,10 @@ abstract class AbstractTemplate implements TemplateInterface
 
     private function loadAssets(ComponentInterface $component): void
     {
-        $loadAsset = function(ComponentInterface $component, string $assetDumpVariable) {
+        $loadAsset = function (ComponentInterface $component, string $assetDumpVariable) {
             $assetDumpComponents = $this->assetRegistry->getWithDefault($assetDumpVariable, []);
-            foreach($assetDumpComponents as $assetDumpComponent) {
-                $this->loggingService->log(
-                    "Inserted assets for key '{$assetDumpVariable}'",
-                    LogLevel::Success,
-                );
+            foreach ($assetDumpComponents as $assetDumpComponent) {
+                $this->loggingService->log("Inserted assets for key '{$assetDumpVariable}'", LogLevel::Success);
                 $component->fill($assetDumpVariable, $assetDumpComponent);
             }
         };
