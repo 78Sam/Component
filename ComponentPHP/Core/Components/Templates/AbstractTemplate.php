@@ -90,16 +90,10 @@ abstract class AbstractTemplate implements TemplateInterface
 
         $socketMap = new SocketMap();
         foreach (array_slice($items, 0, -1) as $item) {
-            $socketMap
-                ->add(SocketMap::PLACEHOLDER_KEY, $item)
-                ->add(SocketMap::PLACEHOLDER_KEY, $separator)
-            ;
+            $socketMap->add(SocketMap::PLACEHOLDER_KEY, $item)->add(SocketMap::PLACEHOLDER_KEY, $separator);
         }
 
-        return new Component(
-            '',
-            $socketMap->add(SocketMap::PLACEHOLDER_KEY, array_last($items)),
-        );
+        return new Component('', $socketMap->add(SocketMap::PLACEHOLDER_KEY, array_last($items)));
     }
 
     private function loadAssets(ComponentInterface $component): void

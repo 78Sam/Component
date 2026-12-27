@@ -44,7 +44,7 @@ final readonly class RouteSegment
         }
 
         if (!array_key_exists('variable', $matches)) {
-            throw new \LogicException("Variable should exist in matched pattern");
+            throw new \LogicException('Variable should exist in matched pattern');
         }
 
         $this->value = $matches['pattern'] ?? self::DEFAULT_SEGMENT_PATTERN;
