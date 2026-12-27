@@ -13,7 +13,7 @@ use Core\Routing\Attributes\Route;
 use Core\Routing\Controllers\AbstractController;
 use Core\Routing\Models\Metadata\SiteMap;
 use Core\Routing\Models\Metadata\SiteMapEntry;
-use Core\Routing\Models\Requests\Request;
+use Core\Routing\Models\Requests\AbstractRequest;
 use Core\Routing\Models\Responses\Response;
 use Core\Utility\Paths\Services\PathService;
 use Core\Utility\Services\ClassFinderService;
@@ -34,7 +34,7 @@ abstract class AbstractRouter implements RouterInterface
      */
     abstract protected function getControllerFolders(): array;
 
-    protected function findRoute(Request $request): ?SiteMapEntry
+    protected function findRoute(AbstractRequest $request): ?SiteMapEntry
     {
         $siteMapEntry = $this->siteMap->getSiteMapEntryByRoute($request->route);
         if ($siteMapEntry !== null) {
@@ -61,7 +61,7 @@ abstract class AbstractRouter implements RouterInterface
     /**
      * @return array<string, mixed>
      */
-    protected function buildDynamicRequest(SiteMapEntry $siteMapEntry, Request $request): array
+    protected function buildDynamicRequest(SiteMapEntry $siteMapEntry, AbstractRequest $request): array
     {
         if (!$siteMapEntry->isDynamic()) {
             return [];
@@ -86,20 +86,18 @@ abstract class AbstractRouter implements RouterInterface
         return $dynamicParameters;
     }
 
-    protected function runMiddleware(SiteMapEntry $siteMapEntry, Request $request): ?Response
+    protected function runMiddleware(SiteMapEntry $siteMapEntry, AbstractRequest $request): ?Response
     {
         $applyMiddleware = static function (
             \ReflectionClass|\ReflectionMethod $middlewareTarget,
-            Request $request,
+            AbstractRequest $request,
         ): ?Response {
-            /** @var list<\ReflectionAttribute<MiddlewareAttributeInterface>> $middlewareAttributes */
             $middlewareAttributes = $middlewareTarget->getAttributes(
                 MiddlewareAttributeInterface::class,
                 \ReflectionAttribute::IS_INSTANCEOF,
             );
 
             foreach ($middlewareAttributes as $methodMiddlewareAttribute) {
-                /** @var MiddlewareAttributeInterface $methodMiddlewareAttributeInstance */
                 $methodMiddlewareAttributeInstance = Container::getInstance()->get($methodMiddlewareAttribute->name);
                 $middlewareResult = $methodMiddlewareAttributeInstance->apply($request);
                 if ($middlewareResult !== null) {

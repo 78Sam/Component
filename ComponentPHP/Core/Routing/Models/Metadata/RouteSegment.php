@@ -43,6 +43,10 @@ final readonly class RouteSegment
             throw new \LogicException("Unable to parse segment: '{$this->segment}'");
         }
 
+        if (!array_key_exists('variable', $matches)) {
+            throw new \LogicException("Variable should exist in matched pattern");
+        }
+
         $this->value = $matches['pattern'] ?? self::DEFAULT_SEGMENT_PATTERN;
         $this->variable = $matches['variable'];
         $this->isDynamic = true;

@@ -8,6 +8,7 @@ use Core\Routing\Enums\RequestMethods;
 
 abstract readonly class AbstractRequest
 {
+    // @mago-expect lint:excessive-parameter-list
     public function __construct(
         public string $host,
         public string $scheme,

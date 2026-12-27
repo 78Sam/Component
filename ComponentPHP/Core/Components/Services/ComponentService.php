@@ -22,6 +22,7 @@ use Core\Logging\Enums\LogLevel;
 use Core\Logging\Services\LoggingService;
 use Core\Utility\Paths\Models\Path;
 
+// @mago-expect lint:kan-defect
 class ComponentService
 {
     public function __construct(
@@ -63,15 +64,17 @@ class ComponentService
 
             // Build the asset loads ahead of time so that we can just deal with leaf nodes afterwards
             foreach ($componentNode->getChildren() as $index => $childNode) {
-                if ($childNode instanceof AssetLoadNode) {
-                    $assetDumpVariableName = SocketMap::buildAssetDumpVariableName($childNode->name);
-
-                    $assets = $this->assetRegistry->getWithDefault($assetDumpVariableName, []);
-                    $assets[] = $this->buildComponent($childNode);
-                    $this->assetRegistry->set($assetDumpVariableName, $assets);
-
-                    $componentNode->removeChild($index);
+                if (!$childNode instanceof AssetLoadNode) {
+                    continue;
                 }
+
+                $assetDumpVariableName = SocketMap::buildAssetDumpVariableName($childNode->name);
+
+                $assets = $this->assetRegistry->getWithDefault($assetDumpVariableName, []);
+                $assets[] = $this->buildComponent($childNode);
+                $this->assetRegistry->set($assetDumpVariableName, $assets);
+
+                $componentNode->removeChild($index);
             }
 
             // Now build socket map as normal as all the asset loads have been stripped

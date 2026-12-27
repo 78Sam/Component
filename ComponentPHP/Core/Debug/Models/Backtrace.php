@@ -8,8 +8,8 @@ use Core\Utility\Paths\Services\PathService;
 
 readonly class Backtrace implements \Stringable
 {
-    public readonly string $file;
-    public readonly string $line;
+    public string $file;
+    public string $line;
 
     public function __construct(?string $file, ?int $line)
     {
@@ -17,6 +17,7 @@ readonly class Backtrace implements \Stringable
         $this->line = $line !== null ? "{$line}" : 'Unknown line';
     }
 
+    #[\Override]
     public function __toString(): string
     {
         return "{$this->file}:{$this->line}";

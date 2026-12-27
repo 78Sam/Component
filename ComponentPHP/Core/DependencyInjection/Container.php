@@ -7,6 +7,7 @@ namespace Core\DependencyInjection;
 use Core\DependencyInjection\Exceptions\InfiniteRecursionException;
 use Core\DependencyInjection\Services\ReflectionService;
 
+// @mago-expect lint:cyclomatic-complexity,kan-defect
 final class Container
 {
     // TODO(Sam): Instead of clearing everything, could we save like a schema of how to build a container for fast build each request after the first without leaking state?
@@ -64,6 +65,7 @@ final class Container
             }
         }
 
+        // @mago-expect analysis:mixed-assignment
         foreach ($parameters as $name => $value) {
             // If we have provided something that doesn't exist, remove it
             if (!array_key_exists($name, $methodParameters)) {

@@ -13,6 +13,7 @@ use Core\Utility\Services\FormattingService;
 
 class SchematicTemplate extends AbstractTemplate
 {
+    #[\Override]
     protected function setup(): void
     {
         $this->loadFile(SchematicSchematic::getPath());
@@ -31,11 +32,16 @@ class SchematicTemplate extends AbstractTemplate
             )->fill('name', $componentName);
         }
 
+        $namespace = folderPathToNamespace($schematicPath->getFolder());
+        if ($namespace === null) {
+            throw new \Exception("Unable to convert path '{$schematicPath}' to a namespace.");
+        }
+
         return $this
             ->get(SchematicSchematic::_CLASS, SchematicSchematic::getPath())
             ->fill('componentConstants', $this->collect($constants, "\n\t"))
             ->fill('className', FormattingService::underscoreToPascalCase($componentPath->getFilename()))
             ->fill('path', PathService::makeRelative($componentPath->getPath()))
-            ->fill('namespace', folderPathToNamespace($schematicPath->getFolder()));
+            ->fill('namespace', $namespace);
     }
 }

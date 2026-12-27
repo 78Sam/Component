@@ -16,6 +16,7 @@ final class !@($className)Schematic extends AbstractSchematic
 {
     !@($componentConstants)
 
+    #[\Override]
     protected static function getRawPath(): string
     {
         return '!@($path)';

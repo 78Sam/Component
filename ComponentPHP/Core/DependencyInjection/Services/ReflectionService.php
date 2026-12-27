@@ -8,6 +8,7 @@ use Core\DependencyInjection\Models\MethodAttribute;
 use Core\DependencyInjection\Sentinels\UndefinedValue;
 
 // TODO(Sam): We have no closure support
+// @mago-expect lint:cyclomatic-complexity,kan-defect
 class ReflectionService
 {
     public const string NATIVE_TYPE_ARRAY = 'array';
@@ -160,7 +161,7 @@ class ReflectionService
 
         // Cast
 
-        // @mago-expect analysis:invalid-type-cast,mixed-operand
+        // @mago-expect analysis:invalid-type-cast(2),mixed-operand
         return match ($type) {
             self::NATIVE_TYPE_ARRAY => (array) $value, // TODO(SAM): This might be a bit weird to actually allow. Could we determine what types should be allowed to cast to what
             self::NATIVE_TYPE_BOOL => (bool) $value,

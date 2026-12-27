@@ -1,13 +1,7 @@
 <?php
 
-$cwd = __DIR__;
+declare(strict_types=1);
 
-echo $cwd . PHP_EOL;
-$path = "{$cwd}/afolder";
+$x = ['a'];
 
-if (is_dir($path)) {
-    if (file_exists($path)) {
-        echo "File yup\n";
-    }
-    echo "Yup\n";
-}
+var_dump(array_slice($x, 0, -1));

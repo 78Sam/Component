@@ -11,7 +11,6 @@ use Core\Components\Models\Components\ComponentInterface;
 use Core\Components\Models\Components\ComponentRegistry;
 use Core\Components\Models\Sockets\SocketMap;
 use Core\Components\Services\ComponentService;
-use Core\Components\Templates\TemplateInterface;
 use Core\Logging\Enums\LogLevel;
 use Core\Logging\Services\LoggingService;
 use Core\Utility\Paths\Models\Path;
@@ -85,28 +84,22 @@ abstract class AbstractTemplate implements TemplateInterface
      */
     public function collect(array $items, string $separator = ''): ComponentInterface
     {
-        $validateType = static function (mixed $value): void {
-            if (!$value instanceof ComponentInterface && !is_string($value)) {
-                $type = gettype($value);
-
-                throw new \Exception("Cannot collect item that is not a string or component: '{$type}'");
-            }
-        };
-
-        $socketMap = new SocketMap();
-        $totalItems = count($items);
-        for ($i = 0; $i < ($totalItems - 1); $i++) {
-            $item = $items[$i];
-            $validateType($item);
-            $socketMap->add(SocketMap::PLACEHOLDER_KEY, $item);
-            $socketMap->add(SocketMap::PLACEHOLDER_KEY, $separator);
+        if (count($items) === 0) {
+            return new Component('', new SocketMap());
         }
 
-        $lastItem = $items[$totalItems - 1];
-        $validateType($lastItem);
-        $socketMap->add(SocketMap::PLACEHOLDER_KEY, $lastItem);
+        $socketMap = new SocketMap();
+        foreach (array_slice($items, 0, -1) as $item) {
+            $socketMap
+                ->add(SocketMap::PLACEHOLDER_KEY, $item)
+                ->add(SocketMap::PLACEHOLDER_KEY, $separator)
+            ;
+        }
 
-        return new Component('', $socketMap);
+        return new Component(
+            '',
+            $socketMap->add(SocketMap::PLACEHOLDER_KEY, array_last($items)),
+        );
     }
 
     private function loadAssets(ComponentInterface $component): void

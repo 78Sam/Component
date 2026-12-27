@@ -1,6 +1,6 @@
-#:schema https://mago.carthage.software/1.69.1/schema.json
+#:schema https://mago.carthage.software/1.72.0/schema.json
 # Welcome to Mago!
-# For full documentation, see https://mago.carthage.software/1.69.1/en/tools/overview/
+# For full documentation, see https://mago.carthage.software/1.72.0/en/tools/overview/
 version = "1"
 php-version = "8.5.0"
 
@@ -43,3 +43,6 @@ allow-array-truthy-operand = false
 no-boolean-literal-comparison = false
 check-missing-type-hints = false
 register-super-globals = true
+
+[language-server]
+disable = ["inlay-hint"]

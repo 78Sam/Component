@@ -8,6 +8,7 @@ use Core\DependencyInjection\Container;
 use Core\DependencyInjection\Services\ReflectionService;
 use Core\Logging\Enums\LogLevel;
 use Core\Routing\Enums\ResponseCode;
+use Core\Routing\Models\Requests\AbstractRequest;
 use Core\Routing\Models\Requests\Request;
 use Core\Routing\Models\Responses\Response;
 use Core\Utility\Paths\Services\PathService;
@@ -23,7 +24,7 @@ class Router extends AbstractRouter
     }
 
     #[\Override]
-    public function handleRequest(Request $request): Response
+    public function handleRequest(AbstractRequest $request): Response
     {
         $siteMapEntry = $this->findRoute($request);
         if ($siteMapEntry === null) {
