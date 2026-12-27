@@ -1,5 +1,33 @@
 !@(component|test)
-!@(asset|/styles/hello.css)
 <p>!@($variable)!@($variable)</p>
-
 !@(end)
+
+
+
+!@(component|3)
+
+!@(load|asset3) // This needs captured
+<p>Asset 3</p>
+!@(end|load)
+
+!@(end|component)
+
+!@(component|asset2)
+<div>!@($asset3Var)</div>
+!@(end|component)
+
+!@(component|asset1)
+<div>
+    !@(dump|asset3) // And then dumped here
+</div>
+
+<div>
+    !@($asset2Var)
+</div>
+!@(end|component)
+
+!@(component|asset1)
+<div>
+    !@(dump|asset3) // But not if the component isn't actually loaded
+</div>
+!@(end|component)

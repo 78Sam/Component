@@ -1,9 +1,15 @@
 !@(component|user_card)
-!@(asset|CSS/test.css)
+
+!@(load|css)
+<link rel="stylesheet" href="CSS/test.css">
+<link rel="stylesheet" href="CSS/test3.css">
+!@(end|load)
+
 <div>
     <div style="display: flex; align-items: center;">
         <h3 style="margin-right: 10px;">!@($username)</h3>
         <p>!@($accountCreatedAt)</p>
     </div>
 </div>
-!@(end)
+
+!@(end|component)

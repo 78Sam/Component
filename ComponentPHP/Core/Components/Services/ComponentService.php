@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Core\Components\Services;
 
 use Core\Components\Exceptions\MissingFileException;
+use Core\Components\Exceptions\FileReadException;
 use Core\Components\Models\Assets\AssetRegistry;
 use Core\Components\Models\Components\Component;
 use Core\Components\Models\Components\ComponentInterface;
@@ -41,61 +42,41 @@ class ComponentService
 
         $this->loggingService->log("Loading file '{$path->getPath()}'", LogLevel::Debug);
 
-        $tokens = $this->componentTokenizer->tokenize(file_get_contents($path->getPath()));
+        $fileContents = file_get_contents($path->getPath());
+        if ($fileContents === false) {
+            throw new FileReadException($path);
+        }
+
+        $tokens = $this->componentTokenizer->tokenize($fileContents);
         if ($tokens === []) {
             return [];
         }
 
         $rootNode = $this->componentParser->parse($tokens);
 
-        /** @var array<string, Component> $components */
+        /** @var array<string, ComponentInterface> $components */
         $components = [];
-        $componentNodes = $rootNode->getChildren();
-        foreach ($componentNodes as $componentNode) {
+        foreach ($rootNode->getChildren() as $componentNode) {
             if (!$componentNode instanceof ComponentNode) {
                 continue;
             }
 
-            $socketMap = new SocketMap();
-            foreach ($this->flatten($componentNode) as $leafNode) {
-                if ($leafNode instanceof VariableNode) {
-                    $socketMap->add($leafNode->getValue(), '');
+            // Build the asset loads ahead of time so that we can just deal with leaf nodes afterwards
+            foreach ($componentNode->getChildren() as $index => $childNode) {
+                if ($childNode instanceof AssetLoadNode) {
+                    $assetDumpVariableName = SocketMap::buildAssetDumpVariableName($childNode->name);
+    
+                    $assets = $this->assetRegistry->getWithDefault($assetDumpVariableName, []);
+                    $assets[] = $this->buildComponent($childNode);
+                    $this->assetRegistry->set($assetDumpVariableName, $assets);
 
-                    continue;
+                    $componentNode->removeChild($index);
                 }
-
-                if ($leafNode instanceof AssetLoadNode) {
-                    $this->loggingService->log("Found asset load node '{$leafNode->getValue()}'");
-
-                    // $path = new Path($leafNode->getValue());
-                    // $this->assetRegistry->set($path->getPath(), $path);
-                    $this->assetRegistry->set($leafNode->getValue(), $leafNode->getValue());
-
-                    continue;
-                }
-
-                if ($leafNode instanceof AssetDumpNode) {
-                    $assets = array_keys($this->assetRegistry->getAll()); // TODO: Relative path without Public/
-                    $socketMap->add(SocketMap::PLACEHOLDER_KEY, function() use ($assets): string {
-                        $assets = array_keys($this->assetRegistry->getAll());
-                        $this->assetRegistry->clear();
-
-                        return implode(
-                            "\n",
-                            array_map(
-                                static fn(string $asset): string => "<link rel='stylesheet' href='$asset'>",
-                                $assets
-                            ),
-                        );
-                    });
-
-                    continue;
-                }
-
-                $socketMap->add(SocketMap::PLACEHOLDER_KEY, $leafNode->getValue());
             }
 
-            $components[$componentNode->name] = new Component($componentNode->name, $socketMap);
+            // Now build socket map as normal as all the asset loads have been stripped
+
+            $components[$componentNode->name] = $this->buildComponent($componentNode);
         }
 
         return $components;
@@ -113,20 +94,19 @@ class ComponentService
 
                 continue;
             }
+            /** @var BranchNodeInterface $childNode */
             $nodes = array_merge($nodes, $this->flatten($childNode));
         }
 
         return $nodes;
     }
 
-    /**
-     * @param list<LeafNodeInterface> $leafNodes
-     */
-    private function buildSocketMap(array $leafNodes): SocketMap // TODO: WIP
+    private function buildComponent(ComponentNode|AssetLoadNode $node): ComponentInterface
     {
         $socketMap = new SocketMap();
+        $assetDumpVariables = [];
 
-        foreach ($leafNodes as $leafNode) {
+        foreach ($this->flatten($node) as $leafNode) {
 
             if ($leafNode instanceof VariableNode) {
                 $socketMap->add($leafNode->getValue(), '');
@@ -134,15 +114,21 @@ class ComponentService
                 continue;
             }
 
-            if ($leafNode instanceof AssetLoadNode) {
-                $this->assetRegistry->set($leafNode->getValue(), $leafNode->getValue());
+            if ($leafNode instanceof AssetDumpNode) {
+                $assetDumpVariableName = SocketMap::buildAssetDumpVariableName($leafNode->getValue());
+                $assetDumpVariables[] = $assetDumpVariableName;
+                $socketMap->add($assetDumpVariableName, '');
 
                 continue;
             }
 
-            if ($leafNode instanceof AssetDumpNode) {
-                
-            }
+            $socketMap->add(SocketMap::PLACEHOLDER_KEY, $leafNode->getValue());
         }
+
+        return new Component(
+            $node instanceof ComponentNode ? $node->name : '_asset_load',
+            $socketMap,
+            $assetDumpVariables,
+        );
     }
 }

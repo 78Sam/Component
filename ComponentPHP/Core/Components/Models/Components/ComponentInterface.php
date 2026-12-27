@@ -8,7 +8,14 @@ use Core\Components\Models\Sockets\SocketMap;
 
 interface ComponentInterface
 {
-    public function __construct(string $name, SocketMap $socketMap);
+    /**
+     * @param list<string> $assetDumpVariables
+     */
+    public function __construct(
+        string $name,
+        SocketMap $socketMap,
+        array $assetDumpVariables = [],
+    );
 
     public function __toString(): string;
 
@@ -22,4 +29,9 @@ interface ComponentInterface
     public function fillArray(array $values): self;
 
     public function fillModel(object $model): self;
+
+    /**
+     * @return list<string>
+     */
+    public function getAssetDumpVariables(): array;
 }

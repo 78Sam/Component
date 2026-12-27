@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Core\Language\Tokenizers\Components;
 
 use Core\Language\Tokenizers\AbstractTokenizer;
+use Core\Language\Tokens\AbstractToken;
 use Core\Language\Tokens\Components\AbstractControlSequenceToken;
 use Core\Language\Tokens\Components\AssetDumpToken;
-use Core\Language\Tokens\Components\AssetLoadToken;
+use Core\Language\Tokens\Components\AssetLoadEndToken;
+use Core\Language\Tokens\Components\AssetLoadStartToken;
 use Core\Language\Tokens\Components\ComponentEndToken;
 use Core\Language\Tokens\Components\ComponentStartToken;
 use Core\Language\Tokens\Components\VariableToken;
@@ -26,7 +28,8 @@ class ComponentTokenizer extends AbstractTokenizer
             ComponentStartToken::getIdentifier() => fn() => $this->captureControlSequence(ComponentStartToken::class),
             ComponentEndToken::getIdentifier() => fn() => $this->captureControlSequence(ComponentEndToken::class),
             VariableToken::getIdentifier() => fn() => $this->captureControlSequence(VariableToken::class),
-            AssetLoadToken::getIdentifier() => fn() => $this->captureControlSequence(AssetLoadToken::class),
+            AssetLoadStartToken::getIdentifier() => fn() => $this->captureControlSequence(AssetLoadStartToken::class),
+            AssetLoadEndToken::getIdentifier() => fn() => $this->captureControlSequence(AssetLoadEndToken::class),
             AssetDumpToken::getIdentifier() => fn() => $this->captureControlSequence(AssetDumpToken::class),
         ];
         $this->longestKey = max(array_map(fn(string $key): int => strlen($key), array_keys($this->controlKeys)));
@@ -58,6 +61,9 @@ class ComponentTokenizer extends AbstractTokenizer
         return null;
     }
 
+    /**
+     * @param class-string<AbstractToken> $sequence
+     */
     private function captureControlSequence(string $sequence): void
     {
         while ($this->consume() !== AbstractControlSequenceToken::CONTROL_END) {

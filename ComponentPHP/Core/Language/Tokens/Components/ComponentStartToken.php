@@ -6,21 +6,38 @@ namespace Core\Language\Tokens\Components;
 
 final readonly class ComponentStartToken extends AbstractControlSequenceToken
 {
-    public const string IDENTIFIER = '!@(component|';
+    /**
+     * @return 'component_name'
+     */
+    public static function getPatternGroupName(): string
+    {
+        return 'component_name';
+    }
 
-    private const string PATTERN = '/^!@\(component\|(?<component_name>\w+)\)$/';
+    public static function getPattern(): string
+    {
+        $patternGroupName = static::getPatternGroupName();
+
+        return "/^!@\(component\|(?<{$patternGroupName}>\w+)\)$/";
+    }
 
     #[\Override]
     public static function getIdentifier(): string
     {
-        return self::IDENTIFIER;
+        return '!@(component|';
     }
 
     public function getName(): string
     {
         $matches = [];
-        preg_match(self::PATTERN, $this->body, $matches);
+        if (preg_match($this->getPattern(), $this->body, $matches) !== 1) {
+            throw new \LogicException("Pattern must match");
+        }
 
-        return $matches['component_name'];
+        if (!array_key_exists($this->getPatternGroupName(), $matches)) {
+            throw new \LogicException("{$this->getPatternGroupName()} must not be missing");
+        }
+
+        return $matches[$this->getPatternGroupName()];
     }
 }

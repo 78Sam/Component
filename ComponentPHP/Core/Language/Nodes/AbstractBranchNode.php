@@ -26,4 +26,11 @@ abstract class AbstractBranchNode extends AbstractNode implements BranchNodeInte
     {
         return $this->children;
     }
+
+    public function removeChild(int $index): self
+    {
+        unset($this->children[$index]);
+
+        return $this;
+    }
 }

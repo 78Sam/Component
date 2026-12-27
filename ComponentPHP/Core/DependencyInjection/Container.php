@@ -49,14 +49,15 @@ final class Container
     public function buildMethodParameters(\ReflectionMethod $method, array $parameters): array
     {
         $methodParameters = [];
-        foreach ($method->getParameters() as $parameter) {
-            $parameterName = $parameter->name;
-            $methodParameters[$parameterName] = $parameter;
+        foreach ($method->getParameters() as $methodParameter) {
+            $methodParameterName = $methodParameter->name;
+            $methodParameters[$methodParameterName] = $methodParameter;
 
-            // If we don't have the parameter and its an object, try and create it with the container
-            if (!array_key_exists($parameterName, $parameters) && !ReflectionService::isNativeType($parameter)) {
-                $classString = array_first(ReflectionService::getTypes($parameter)); // TODO: This needs improved, if its a union what class do we take?
-                $parameters[$parameterName] = $this->get($classString);
+            // If the parameter hasn't been supplied and its an object, try and create it with the container
+            if (!array_key_exists($methodParameterName, $parameters) && !ReflectionService::isNativeType($methodParameter)) {
+                /** @var class-string $classString */
+                $classString = array_first(ReflectionService::getTypes($methodParameter)); // TODO: This needs improved, if its a union what class do we take?
+                $parameters[$methodParameterName] = $this->get($classString);
             }
         }
 
@@ -70,7 +71,7 @@ final class Container
 
             $methodParameter = $methodParameters[$name];
             if (!ReflectionService::doesTypeMatch($methodParameter, $value)) {
-                $parameters[$name] = ReflectionService::castType($methodParameter, $value);
+                $parameters[$name] = ReflectionService::alignType($methodParameter, $value);
             }
         }
 
@@ -86,8 +87,9 @@ final class Container
      */
     public function get(string $classname): object
     {
-        if (array_key_exists($classname, $this->classes)) {
-            return $this->classes[$classname];
+        $existingInstance = $this->getCachedInstance($classname);
+        if ($existingInstance !== null) {
+            return $existingInstance;
         }
 
         $object = $this->buildDI($classname);
@@ -96,6 +98,14 @@ final class Container
         return $object;
     }
 
+    /**
+     * @template T of object
+     *
+     * @param class-string<T> $classname
+     * @param array<class-string, true> $walked
+     *
+     * @return T
+     */
     private function buildDI(string $classname, array $walked = []): object
     {
         if (array_key_exists($classname, $walked)) {
@@ -103,15 +113,17 @@ final class Container
         }
         $walked[$classname] = true;
 
-        if (array_key_exists($classname, $this->classes)) {
-            return $this->classes[$classname];
+        $existingInstance = $this->getCachedInstance($classname);
+        if ($existingInstance !== null) {
+            return $existingInstance;
         }
 
         $reflectionClass = new \ReflectionClass($classname);
         $constructor = $reflectionClass->getConstructor();
 
         if ($constructor === null) {
-            return $reflectionClass->newInstance();
+            // If it has no constructor, theres no arguments to DI
+            return $reflectionClass->newInstanceWithoutConstructor();
         }
 
         $staticConstructor = false;
@@ -129,7 +141,7 @@ final class Container
 
         $vals = [];
         foreach ($constructor->getParameters() as $parameter) {
-            $type = $parameter->getType()->getName();
+            $type = array_first(ReflectionService::getTypes($parameter)); // TODO(Sam): Only the first for now, needs improvement
             if (ReflectionService::isNativeType($parameter)) {
                 if (!$parameter->isOptional()) {
                     throw new \Exception(
@@ -140,6 +152,7 @@ final class Container
             }
 
             if (!array_key_exists($type, $this->classes)) {
+                /** @var class-string $type */
                 $this->classes[$type] = $this->buildDI($type, $walked);
             }
 
@@ -147,9 +160,36 @@ final class Container
         }
 
         if ($staticConstructor) {
+            /** @var T */
             return $constructor->invoke(null, ...$vals);
         }
 
         return $reflectionClass->newInstance(...$vals);
+    }
+
+    /**
+     * Its really just a helper for Mago, but I guess it doesn't hurt to check...
+     *
+     * @template T of object
+     *
+     * @param class-string<T> $classname
+     *
+     * @return ?T
+     */
+    private function getCachedInstance(string $classname): ?object
+    {
+        if (array_key_exists($classname, $this->classes)) {
+            $instance = $this->classes[$classname];
+            if (!$instance instanceof $classname) {
+                $foundInstance = $instance::class;
+                throw new \LogicException(
+                    "Container must store correct class, '{$foundInstance}' found vs '{$classname}' provided",
+                );
+            }
+
+            return $instance;
+        }
+
+        return null;
     }
 }

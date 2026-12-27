@@ -22,8 +22,8 @@ final class !@($className)Schematic extends AbstractSchematic
     }
 }
 
-!@(end)
+!@(end|component)
 
 !@(component|component_constant)
 public const string _!@($constantName) = '!@($name)';
-!@(end)
+!@(end|component)

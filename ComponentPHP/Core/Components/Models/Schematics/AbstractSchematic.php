@@ -13,15 +13,13 @@ abstract class AbstractSchematic
 
     public static function getPath(): Path
     {
-        if (static::$pathRegistry === null) {
-            static::$pathRegistry = new PathRegistry();
-        }
+        $registry = (static::$pathRegistry ??= new PathRegistry()); // For Mago
 
         $rawPath = static::getRawPath();
-        $existingPath = static::$pathRegistry->getWithDefault($rawPath, null);
+        $existingPath = $registry->getWithDefault($rawPath, null);
         if ($existingPath === null) {
             $existingPath = new Path($rawPath);
-            static::$pathRegistry->set($rawPath, $existingPath);
+            $registry->set($rawPath, $existingPath);
         }
 
         return $existingPath;

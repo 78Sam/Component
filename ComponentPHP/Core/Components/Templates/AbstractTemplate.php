@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Core\Components\Templates;
 
 use Core\Components\Exceptions\NonExistentComponentException;
+use Core\Components\Models\Assets\AssetRegistry;
 use Core\Components\Models\Components\Component;
 use Core\Components\Models\Components\ComponentInterface;
 use Core\Components\Models\Components\ComponentRegistry;
@@ -17,15 +18,12 @@ use Core\Utility\Paths\Models\Path;
 
 abstract class AbstractTemplate implements TemplateInterface
 {
-    protected static ?ComponentRegistry $componentRegistry = null;
-
     public function __construct(
         protected readonly ComponentService $componentService,
         protected readonly LoggingService $loggingService,
+        protected readonly AssetRegistry $assetRegistry,
+        protected readonly ComponentRegistry $componentRegistry,
     ) {
-        if (self::$componentRegistry === null) {
-            self::$componentRegistry = new ComponentRegistry();
-        }
         $this->setup();
     }
 
@@ -35,7 +33,7 @@ abstract class AbstractTemplate implements TemplateInterface
     {
         $staticClass = static::class;
 
-        if (self::$componentRegistry->getWithDefault($path->getPath(), null) !== null) {
+        if ($this->componentRegistry->getWithDefault($path->getPath(), null) !== null) {
             $this->loggingService->log("Cache hit for file '{$path->getPath()}' in {$staticClass}", LogLevel::Debug);
 
             return $this;
@@ -44,14 +42,14 @@ abstract class AbstractTemplate implements TemplateInterface
         $this->loggingService->log("Cache miss for file '{$path->getPath()}' in {$staticClass}", LogLevel::Debug);
 
         $components = $this->componentService->loadFile($path);
-        self::$componentRegistry->set($path->getPath(), $components);
+        $this->componentRegistry->set($path->getPath(), $components);
 
         return $this;
     }
 
     public function get(string $name, Path $path): ComponentInterface
     {
-        $components = self::$componentRegistry->getWithDefault($path->getPath(), null);
+        $components = $this->componentRegistry->getWithDefault($path->getPath(), null);
         if ($components === null) {
             throw new \Exception("The file '{$path->getPath()}' has not been loaded");
         }
@@ -61,7 +59,10 @@ abstract class AbstractTemplate implements TemplateInterface
             throw new NonExistentComponentException($name, $path->getPath());
         }
 
-        return clone $component;
+        $component = clone $component;
+        $this->loadAssets($component);
+
+        return $component;
     }
 
     /**
@@ -106,5 +107,25 @@ abstract class AbstractTemplate implements TemplateInterface
         $socketMap->add(SocketMap::PLACEHOLDER_KEY, $lastItem);
 
         return new Component('', $socketMap);
+    }
+
+    private function loadAssets(ComponentInterface $component): void
+    {
+        $loadAsset = function(ComponentInterface $component, string $assetDumpVariable) {
+            $assetDumpComponents = $this->assetRegistry->getWithDefault($assetDumpVariable, []);
+            foreach($assetDumpComponents as $assetDumpComponent) {
+                $this->loggingService->log(
+                    "Inserted assets for key '{$assetDumpVariable}'",
+                    LogLevel::Success,
+                );
+                $component->fill($assetDumpVariable, $assetDumpComponent);
+            }
+        };
+
+        foreach ($component->getAssetDumpVariables() as $assetDumpVariable) {
+            $this->loggingService->log("Checking asset dump key '{$assetDumpVariable}'");
+            $loadAsset($component, $assetDumpVariable);
+            $this->assetRegistry->set($assetDumpVariable, []);
+        }
     }
 }

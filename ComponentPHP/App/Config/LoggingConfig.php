@@ -15,6 +15,6 @@ final class LoggingConfig extends AbstractConfig
     public function onKernelBoot(Kernel $kernel): void
     {
         LoggingService::addExcludedLevel(LogLevel::Performance);
-        // LoggingService::addExcludedLevel(LogLevel::Debug);
+        LoggingService::addExcludedLevel(LogLevel::Debug);
     }
 }

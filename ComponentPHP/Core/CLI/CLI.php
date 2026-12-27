@@ -36,7 +36,7 @@ class CLI
         }
 
         $argvParser = new SimpleParser($this->argv);
-        $command = $argvParser->validate(0, $argvParser->validateString(...));
+        $command = $argvParser->validate(1, $argvParser->validateString(...));
 
         $command = strtolower($command);
         match ($command) {

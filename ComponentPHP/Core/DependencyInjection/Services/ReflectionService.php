@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Core\DependencyInjection\Services;
 
 use Core\DependencyInjection\Models\MethodAttribute;
+use Core\DependencyInjection\Sentinels\UndefinedValue;
 
 // TODO: We have no closure support
 class ReflectionService
 {
     public const string NATIVE_TYPE_ARRAY = 'array';
     public const string NATIVE_TYPE_BOOL = 'bool';
-    public const string NATIVE_TYPE_DOUBLE = 'double';
     public const string NATIVE_TYPE_FLOAT = 'float';
     public const string NATIVE_TYPE_INT = 'int';
     public const string NATIVE_TYPE_MIXED = 'mixed';
@@ -22,7 +22,6 @@ class ReflectionService
     public const array NATIVE_TYPES = [
         self::NATIVE_TYPE_ARRAY,
         self::NATIVE_TYPE_BOOL,
-        self::NATIVE_TYPE_DOUBLE,
         self::NATIVE_TYPE_FLOAT,
         self::NATIVE_TYPE_INT,
         self::NATIVE_TYPE_MIXED,
@@ -35,6 +34,7 @@ class ReflectionService
         'array' => self::NATIVE_TYPE_ARRAY,
         'boolean' => self::NATIVE_TYPE_BOOL,
         'double' => self::NATIVE_TYPE_FLOAT,
+        'float' => self::NATIVE_TYPE_FLOAT, // Don't think float is a returnable value of gettype but whatever
         'integer' => self::NATIVE_TYPE_INT,
         'NULL' => self::NATIVE_TYPE_NULL,
         'object' => self::NATIVE_TYPE_OBJECT,
@@ -42,17 +42,22 @@ class ReflectionService
     ];
 
     /**
-     * @return self::NATIVE_TYPE_ARRAY|self::NATIVE_TYPE_BOOL|self::NATIVE_TYPE_FLOAT|self::NATIVE_TYPE_INT|self::NATIVE_TYPE_NULL|self::NATIVE_TYPE_OBJECT|self::NATIVE_TYPE_STRING
+     * @return self::NATIVE_TYPE_*
      */
     public static function getType(mixed $value): string
     {
-        return self::GET_TYPE_TO_NATIVE_TYPE[gettype($value)];
+        $type = self::GET_TYPE_TO_NATIVE_TYPE[gettype($value)] ?? null;
+        if ($type === null) {
+            throw new \LogicException("Unknown type '{$type}'");
+        }
+
+        return $type;
     }
 
     /**
      * Note that if the parameter has `self::NATIVE_TYPE_MIXED` anywhere in it, this will return `[self::NATIVE_TYPE_MIXED]`
      *
-     * @return list<string>
+     * @return non-empty-list<string>
      */
     public static function getTypes(\ReflectionParameter $parameter): array
     {
@@ -61,9 +66,23 @@ class ReflectionService
             return [self::NATIVE_TYPE_MIXED];
         }
 
+        // TODO(Sam): Support intersection types
+        if ($type instanceof \ReflectionIntersectionType) {
+            return [self::NATIVE_TYPE_MIXED];
+        }
+
         if ($type instanceof \ReflectionUnionType) {
             $returnTypes = [];
-            foreach ($type->getTypes() as $innerType) {
+
+            /** @var non-empty-list<\ReflectionIntersectionType>|non-empty-list<\ReflectionNamedType> */
+            $unionTypes = $type->getTypes();
+            foreach ($unionTypes as $innerType) {
+
+                // TODO(Sam): Support intersection types
+                if ($innerType instanceof \ReflectionIntersectionType) {
+                    return [self::NATIVE_TYPE_MIXED];
+                }
+
                 $innerTypeName = $innerType->getName();
                 if ($innerTypeName === self::NATIVE_TYPE_MIXED) {
                     return [self::NATIVE_TYPE_MIXED];
@@ -99,7 +118,6 @@ class ReflectionService
             $isMatch = match ($type) {
                 self::NATIVE_TYPE_ARRAY => is_array($value),
                 self::NATIVE_TYPE_BOOL => is_bool($value),
-                self::NATIVE_TYPE_DOUBLE => is_double($value),
                 self::NATIVE_TYPE_FLOAT => is_float($value),
                 self::NATIVE_TYPE_INT => is_int($value),
                 self::NATIVE_TYPE_NULL => is_null($value),
@@ -115,7 +133,7 @@ class ReflectionService
         return false;
     }
 
-    public static function castType(\ReflectionParameter $parameter, mixed $value): mixed
+    public static function alignType(\ReflectionParameter $parameter, mixed $value): mixed
     {
         // If any type is mixed then don't bother trying to cast
 
@@ -143,10 +161,11 @@ class ReflectionService
 
         // Cast
 
+        // @mago-expect analysis:invalid-type-cast,mixed-operand
         return match ($type) {
-            self::NATIVE_TYPE_ARRAY => (array) $value,
+            self::NATIVE_TYPE_ARRAY => (array) $value, // TODO(SAM): This might be a bit weird to actually allow. Could we determine what types should be allowed to cast to what
             self::NATIVE_TYPE_BOOL => (bool) $value,
-            self::NATIVE_TYPE_DOUBLE, self::NATIVE_TYPE_FLOAT => (float) $value,
+            self::NATIVE_TYPE_FLOAT => (float) $value,
             self::NATIVE_TYPE_INT => (int) $value,
             self::NATIVE_TYPE_NULL => null,
             self::NATIVE_TYPE_OBJECT => (object) $value,
@@ -201,11 +220,27 @@ class ReflectionService
         return null;
     }
 
+    /**
+     * Get a class's value from either its get method or public property
+     * 
+     * @return mixed|UndefinedValue Mixed for a value, UndefinedValue if the property has no access available
+     */
+    public static function retrieveValue(string $propertyName, object $class): mixed
+    {
+        $accessMethod = self::getPropertyAccess($propertyName, $class::class);
+        if ($accessMethod === null) {
+            return new UndefinedValue();
+        }
+
+        return $accessMethod instanceof \ReflectionMethod ? $accessMethod->invoke($class) : $accessMethod->getValue($class);
+    }
+
     public static function castString(mixed $value): ?string
     {
         $type = self::getType($value);
 
         if ($type === self::NATIVE_TYPE_STRING) {
+            /** @var string $value */
             return $value;
         }
 
@@ -214,15 +249,20 @@ class ReflectionService
         }
 
         if ($type === self::NATIVE_TYPE_BOOL) {
+            /** @var bool $value */
             return $value ? 'true' : 'false';
         }
 
         if (in_array($type, [self::NATIVE_TYPE_FLOAT, self::NATIVE_TYPE_INT, self::NATIVE_TYPE_NULL])) {
+            /** @var float|int|null $value */
             return (string) $value;
         }
 
+        /** @var object $value */
+
         $reflectionClass = new \ReflectionClass($value::class);
         if ($reflectionClass->hasMethod('__toString')) {
+            /** @mago-expect analysis:mixed-return-statement,ambiguous-object-method-access */
             return $value->__toString();
         }
 
