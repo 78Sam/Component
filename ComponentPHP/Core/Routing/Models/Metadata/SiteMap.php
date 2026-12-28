@@ -12,16 +12,27 @@ final class SiteMap
     /** @var array<string, SiteMapEntry> */
     private array $siteMapEntriesByRoute = [];
 
+    // @mago-expect lint:halstead
     public function add(SiteMapEntry $siteMapEntry): self
     {
+        // Only one entry per route is allowed. e.g. '/home'
+
         if (array_key_exists($siteMapEntry->route, $this->siteMapEntriesByRoute)) {
             throw new \LogicException("Site map entry already exists for route: '{$siteMapEntry->route}'");
         }
         $this->siteMapEntriesByRoute[$siteMapEntry->route] = $siteMapEntry;
 
+        // We allow multiple names per route as a route attribute can define multiple routes
+        // e.g. #[Route(['/', '/home'], name: 'app_home')]
+        //      #[Route(['/landing-page'], name: 'app_home')]
+
         if (!array_key_exists($siteMapEntry->name, $this->siteMapEntriesByName)) {
             $this->siteMapEntriesByName[$siteMapEntry->name] = [];
         }
+
+        // But we don't allow a name to be associated to different HTTP Verbs
+        // e.g. #[Route(['/delete'], name: 'app_delete', HTTPVerbs: ['DELETE'])]
+        //      #[Route(['/edit'], name: 'app_delete', HTTPVerbs: ['PATCH'])]
 
         foreach ($this->siteMapEntriesByName[$siteMapEntry->name] as $existingEntry) {
             if ($siteMapEntry->method !== $existingEntry->method) {
@@ -53,9 +64,9 @@ final class SiteMap
      */
     public function getDynamicSiteMapEntries(): array
     {
-        return array_filter(
+        return array_values(array_filter(
             $this->siteMapEntriesByRoute,
-            fn(SiteMapEntry $siteMapEntry): bool => $siteMapEntry->isDynamic(),
-        );
+            static fn(SiteMapEntry $siteMapEntry): bool => $siteMapEntry->isDynamic(),
+        ));
     }
 }

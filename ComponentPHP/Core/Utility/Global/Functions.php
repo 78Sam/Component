@@ -21,17 +21,19 @@ if (!function_exists('dump')) {
 
 // TODO(Sam): Below two functions should be in their own class
 
-function folderPathToNamespace(Path $pathModel): ?string
+function folder_path_to_namespace(Path $pathModel): ?string
 {
     $lengthSortedPaths = array_keys(PSR4_NAMESPACES);
     usort($lengthSortedPaths, static fn(string $a, string $b): int => strlen($b) - strlen($a));
 
     foreach ($lengthSortedPaths as $path) {
-        $namespace = PSR4_NAMESPACES[$path];
-        if (str_starts_with($pathModel->getPath(), $path)) {
-            $classString = str_replace('/', '\\', str_replace($path, $namespace, $pathModel->getPath()));
+        $namespace = PSR4_NAMESPACES[$path] ?? null;
+        if ($namespace === null) {
+            break;
+        }
 
-            return $classString;
+        if (str_starts_with($pathModel->getPath(), $path)) {
+            return str_replace('/', '\\', str_replace($path, $namespace, $pathModel->getPath()));
         }
     }
 
@@ -46,7 +48,7 @@ function folderPathToNamespace(Path $pathModel): ?string
 /**
  * @return ?class-string
  */
-function fileToClassString(\SplFileInfo $file): ?string
+function file_to_class_string(\SplFileInfo $file): ?string
 {
     $loggingService = Container::getInstance()->get(LoggingService::class);
     $path = Path::fromSplFileInfo($file);
@@ -60,7 +62,7 @@ function fileToClassString(\SplFileInfo $file): ?string
         return null;
     }
 
-    $namespace = folderPathToNamespace($path->getFolder());
+    $namespace = folder_path_to_namespace($path->getFolder());
     if ($namespace === null) {
         $loggingService->log(
             "Failed to create a representative class-string for '{$path->getPath()}' as there is no namespace",

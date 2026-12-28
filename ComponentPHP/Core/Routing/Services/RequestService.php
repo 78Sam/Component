@@ -15,22 +15,18 @@ class RequestService
 {
     public static function buildRequestFromGlobals(): AbstractRequest
     {
-        $serverValidator = new SimpleParser($_SERVER);
+        $validator = new SimpleParser($_SERVER);
 
-        $httpsScheme = $serverValidator->validateWithDefault('HTTPS', $serverValidator->validateString(...), 'off');
+        $httpsScheme = $validator->validateWithDefault('HTTPS', $validator->validateString(...), 'off');
         $httpsScheme = in_array($httpsScheme, ['', 'off'], true) ? 'HTTP' : 'HTTPS';
 
-        $host = $serverValidator->validate('SERVER_NAME', $serverValidator->validateString(...));
-        $scheme = $serverValidator->validateWithDefault(
-            'REQUEST_SCHEME',
-            $serverValidator->validateString(...),
-            $httpsScheme,
-        );
-        $route = $serverValidator->validate('REQUEST_URI', $serverValidator->validateString(...));
-        $port = $serverValidator->validate('SERVER_PORT', $serverValidator->validateInt(...));
-        $queryString = $serverValidator->validateWithDefault('QUERY_STRING', $serverValidator->validateString(...), '');
-        $requestMethod = $serverValidator->validate('REQUEST_METHOD', $serverValidator->validateString(...));
-        $requestTime = $serverValidator->validate('REQUEST_TIME', $serverValidator->validateInt(...));
+        $host = $validator->validate('SERVER_NAME', $validator->validateString(...));
+        $scheme = $validator->validateWithDefault('REQUEST_SCHEME', $validator->validateString(...), $httpsScheme);
+        $route = $validator->validate('REQUEST_URI', $validator->validateString(...));
+        $port = $validator->validate('SERVER_PORT', $validator->validateInt(...));
+        $queryString = $validator->validateWithDefault('QUERY_STRING', $validator->validateString(...), '');
+        $requestMethod = $validator->validate('REQUEST_METHOD', $validator->validateString(...));
+        $requestTime = $validator->validate('REQUEST_TIME', $validator->validateInt(...));
 
         $request = new Request(
             host: $host,

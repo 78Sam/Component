@@ -10,4 +10,5 @@ enum RequestMethods: string
     case Post = 'POST';
     case Put = 'PUT';
     case Patch = 'PATCH';
+    case Delete = 'DELETE';
 }

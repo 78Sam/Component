@@ -15,7 +15,7 @@ final class ClassFinderService
     ) {}
 
     /**
-     * @template T
+     * @template T of object
      *
      * @param string $path Path relative to the project directory
      * @param class-string<T> $parentClassString
@@ -24,17 +24,17 @@ final class ClassFinderService
      */
     public function byExtension(string $path, string $parentClassString): array
     {
-        $results = [];
         if (!file_exists($path) || !is_dir($path)) {
             $this->loggingService->log("Path '{$path}' doesn't exist", LogLevel::Warning);
 
             return [];
         }
 
+        $results = [];
         $iterator = $this->getIterator($path);
         /** @var \SplFileInfo $file */
         foreach ($iterator as $file) {
-            $classString = fileToClassString($file);
+            $classString = file_to_class_string($file);
             if ($classString === null) {
                 continue;
             }
@@ -50,6 +50,7 @@ final class ClassFinderService
             }
         }
 
+        // @mago-expect analysis:invalid-return-statement (See comparison to $parentClassString above)
         return $results;
     }
 

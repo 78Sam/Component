@@ -15,7 +15,12 @@ if (!defined('PSR4_NAMESPACES')) {
     $psr4Namespaces = [];
     foreach ($classLoader->getPrefixesPsr4() as $namespace => $paths) {
         foreach ($paths as $path) {
-            $psr4Namespaces[PathService::normalisePath(realpath($path))] = trim($namespace, '\\');
+            $realPath = realpath($path);
+            if ($realPath === false) {
+                throw new \LogicException("Path should exist and be parseable: '{$path}'");
+            }
+
+            $psr4Namespaces[PathService::normalisePath($realPath)] = trim($namespace, '\\');
         }
     }
     /** @var array<string, string> */

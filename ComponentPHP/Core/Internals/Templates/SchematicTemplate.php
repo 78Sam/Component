@@ -32,7 +32,7 @@ class SchematicTemplate extends AbstractTemplate
             )->fill('name', $componentName);
         }
 
-        $namespace = folderPathToNamespace($schematicPath->getFolder());
+        $namespace = folder_path_to_namespace($schematicPath->getFolder());
         if ($namespace === null) {
             throw new \Exception("Unable to convert path '{$schematicPath}' to a namespace.");
         }

@@ -20,7 +20,7 @@ class DebugTemplate extends AbstractTemplate
     public function getDump(Backtrace $backtrace, mixed ...$values): ComponentInterface
     {
         $dataComponents = [];
-        foreach ($values as $value) {
+        foreach ($values as $value) { // @mago-expect analysis:mixed-assignment
             $dataComponents[] = $this->get(
                 DumpSchematic::_DATA_ITEM,
                 DumpSchematic::getPath(),
