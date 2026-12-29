@@ -17,7 +17,6 @@ final class TestRunner
 
     public function runAllTests(): void
     {
-        /** @var list<\ReflectionClass<AbstractTest>> $testClasses */
         $testClasses = $this->classFinder->byExtension(PathService::fromProjectDirectory('Tests'), AbstractTest::class);
         foreach ($testClasses as $testClass) {
             $this->runSpecificTestClass($testClass);
@@ -26,7 +25,6 @@ final class TestRunner
 
     public function runTestFolder(string $folder): void
     {
-        /** @var list<\ReflectionClass<AbstractTest>> $testClasses */
         $testClasses = $this->classFinder->byExtension(
             PathService::fromProjectDirectory("Tests/{$folder}"),
             AbstractTest::class,
@@ -36,6 +34,9 @@ final class TestRunner
         }
     }
 
+    /**
+     * @param class-string<AbstractTest> $class
+     */
     public function runTestClass(string $class): void
     {
         $this->runSpecificTestClass(new \ReflectionClass($class));
@@ -46,7 +47,7 @@ final class TestRunner
      */
     private function runSpecificTestClass(\ReflectionClass $class): void
     {
-        /** @var array{test: Test, method: \ReflectionMethod} */
+        /** @var list<array{test: Test, method: \ReflectionMethod}> */
         $tests = [];
         foreach ($class->getMethods(\ReflectionMethod::IS_PUBLIC) as $method) {
             $testAttributes = $method->getAttributes(Test::class);
@@ -76,7 +77,7 @@ final class TestRunner
     {
         $fullMessage = "Running tests for class {$class->name}\n";
 
-        uasort($tests, function (array $testA, array $testB) {
+        uasort($tests, static function (array $testA, array $testB) {
             if ($testA['test']->priority === 0) {
                 return 1;
             }

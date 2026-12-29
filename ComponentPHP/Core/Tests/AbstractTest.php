@@ -8,6 +8,8 @@ use Core\Tests\Attributes\Test;
 
 abstract class AbstractTest
 {
+    final public function __construct() {}
+
     public function setup(): void {}
 
     public function teardown(): void {}

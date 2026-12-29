@@ -59,12 +59,16 @@ final class ClassFinderService
         $directoryIterator = new \RecursiveDirectoryIterator($path, \RecursiveDirectoryIterator::SKIP_DOTS);
 
         $filterIterator = new \RecursiveCallbackFilterIterator($directoryIterator, function (
-            \SplFileInfo $file,
+            \SplFileInfo|string $file,
             string $_key,
             \RecursiveDirectoryIterator $iterator,
-        ) {
+        ): bool {
             if ($iterator->hasChildren() && $this->recursive) {
                 return true;
+            }
+
+            if (is_string($file)) {
+                return str_ends_with($file, '.php');
             }
 
             return $file->getExtension() === 'php';

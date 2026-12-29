@@ -14,10 +14,12 @@ use Core\Utility\Paths\Services\PathService;
 
 require_once dirname(__DIR__) . '/vendor/autoload.php';
 
-$container = Container::getInstance();
-$simpleTemplate = $container->get(SimpleTemplate::class);
+$x = TestSchematic::_TEST;
 
-$path = new Path('App/Components/test.html');
-$simpleTemplate->loadFile($path);
-$comp = $simpleTemplate->get(TestSchematic::_TEST, TestSchematic::getPath());
-file_put_contents('test.html', $comp->fill('variable', 'sam')->render());
+// $container = Container::getInstance();
+// $simpleTemplate = $container->get(SimpleTemplate::class);
+
+// $path = new Path('App/Components/test.html');
+// $simpleTemplate->loadFile($path);
+// $comp = $simpleTemplate->get(TestSchematic::_TEST, TestSchematic::getPath());
+// file_put_contents('test.html', $comp->fill('variable', 'sam')->render());

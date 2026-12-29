@@ -15,6 +15,7 @@ use Core\Sessions\Services\SessionService;
 use Core\Utility\Paths\Services\PathService;
 use Core\Utility\Services\ClassFinderService;
 
+// TODO(Sam): Something about the Kernel feels messy
 class Kernel
 {
     public readonly Container $container;

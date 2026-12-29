@@ -6,6 +6,12 @@ namespace Core\Language\Tokens\Components;
 
 final readonly class AssetLoadStartToken extends AbstractControlSequenceToken
 {
+    #[\Override]
+    public static function getIdentifier(): string
+    {
+        return '!@(load|';
+    }
+
     /**
      * @return 'name'
      */
@@ -16,17 +22,10 @@ final readonly class AssetLoadStartToken extends AbstractControlSequenceToken
 
     public static function getPattern(): string
     {
-        $patternGroupName = static::getPatternGroupName();
-
-        return "/^!@\(load\|(?<{$patternGroupName}>\w+)\)$/";
+        return sprintf('/^!@\(load\|(?<%s>[a-zA-Z]{1}\w*)\)$/', self::getPatternGroupName());
     }
 
-    #[\Override]
-    public static function getIdentifier(): string
-    {
-        return '!@(load|';
-    }
-
+    // TODO(Sam): Lots of these tokens have a similar vibe, could this be pulled into AbstractControlSequenceToken?
     public function getName(): string
     {
         $matches = [];

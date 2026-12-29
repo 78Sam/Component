@@ -8,7 +8,7 @@ namespace Core\Tests\Attributes;
 final readonly class Test
 {
     /**
-     * @param positive-int $priority Priority 1 goes first, larger priority value is run later
+     * @param non-negative-int $priority Priority 1 goes first, larger priority value is run later
      */
     public function __construct(
         public string $description = '',

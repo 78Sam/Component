@@ -6,6 +6,12 @@ namespace Core\Language\Tokens\Components;
 
 final readonly class AssetDumpToken extends AbstractControlSequenceToken
 {
+    #[\Override]
+    public static function getIdentifier(): string
+    {
+        return '!@(dump|';
+    }
+
     /**
      * @return 'name'
      */
@@ -16,15 +22,7 @@ final readonly class AssetDumpToken extends AbstractControlSequenceToken
 
     public static function getPattern(): string
     {
-        $patternGroupName = static::getPatternGroupName();
-
-        return "/^!@\(dump\|(?<{$patternGroupName}>\w+)\)$/";
-    }
-
-    #[\Override]
-    public static function getIdentifier(): string
-    {
-        return '!@(dump|';
+        return sprintf('/^!@\(dump\|(?<%s>[a-zA-Z]{1}\w*)\)$/', self::getPatternGroupName());
     }
 
     public function getName(): string

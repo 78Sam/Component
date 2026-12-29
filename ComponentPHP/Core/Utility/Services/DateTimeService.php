@@ -11,7 +11,12 @@ final class DateTimeService
 
     public static function fromString(string $datetime): \DateTimeImmutable
     {
-        return \DateTimeImmutable::createFromFormat(self::DATETIME_FORMAT, $datetime);
+        $dateTimeImmutable = \DateTimeImmutable::createFromFormat(self::DATETIME_FORMAT, $datetime);
+        if ($dateTimeImmutable === false) {
+            throw new \Exception("Cannot create DateTimeImmutable from '{$datetime}'");
+        }
+
+        return $dateTimeImmutable;
     }
 
     public static function toString(\DateTimeImmutable $datetime, bool $microseconds = false): string
