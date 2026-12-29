@@ -29,7 +29,9 @@ final readonly class VariableToken extends AbstractControlSequenceToken
     {
         $matches = [];
         if (preg_match($this->getPattern(), $this->body, $matches) !== 1) {
-            throw new \LogicException("Pattern must match. Body is '{$this->body}', pattern is '{$this->getPattern()}'");
+            throw new \LogicException(
+                "Pattern must match. Body is '{$this->body}', pattern is '{$this->getPattern()}'",
+            );
         }
 
         if (!array_key_exists($this->getPatternGroupName(), $matches)) {
