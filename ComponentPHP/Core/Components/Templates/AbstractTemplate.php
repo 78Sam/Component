@@ -28,6 +28,7 @@ abstract class AbstractTemplate implements TemplateInterface
 
     abstract protected function setup(): void;
 
+    #[\Override]
     public function loadFile(Path $path): self
     {
         $staticClass = static::class;
@@ -46,6 +47,7 @@ abstract class AbstractTemplate implements TemplateInterface
         return $this;
     }
 
+    #[\Override]
     public function get(string $name, Path $path): ComponentInterface
     {
         $components = $this->componentRegistry->getWithDefault($path->getPath(), null);
@@ -98,7 +100,7 @@ abstract class AbstractTemplate implements TemplateInterface
 
     private function loadAssets(ComponentInterface $component): void
     {
-        $loadAsset = function (ComponentInterface $component, string $assetDumpVariable) {
+        $loadAsset = function (ComponentInterface $component, string $assetDumpVariable): void {
             $assetDumpComponents = $this->assetRegistry->getWithDefault($assetDumpVariable, []);
             foreach ($assetDumpComponents as $assetDumpComponent) {
                 $this->loggingService->log("Inserted assets for key '{$assetDumpVariable}'", LogLevel::Success);
